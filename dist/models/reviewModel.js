@@ -10,9 +10,9 @@ const reviewSchema = new mongoose_1.default.Schema({
         ref: 'users',
         required: true,
     },
-    product: {
+    menuItem: {
         type: mongoose_1.default.Schema.Types.ObjectId,
-        ref: 'Product',
+        ref: 'Menu',
         required: true,
     },
     rating: {
@@ -20,11 +20,6 @@ const reviewSchema = new mongoose_1.default.Schema({
         required: true,
         min: 1,
         max: 5,
-    },
-    title: {
-        type: String,
-        required: true,
-        trim: true,
     },
     comment: {
         type: String,
@@ -39,6 +34,6 @@ const reviewSchema = new mongoose_1.default.Schema({
 }, {
     timestamps: true,
 });
-// Prevent duplicate reviews from the same user for the same product
-reviewSchema.index({ user: 1, product: 1 }, { unique: true });
+// Prevent duplicate reviews from the same user for the same menu item
+reviewSchema.index({ user: 1, menuItem: 1 }, { unique: true });
 exports.default = mongoose_1.default.model('Review', reviewSchema);

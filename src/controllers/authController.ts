@@ -170,6 +170,7 @@ export const loginUser = catchAsync(
           _id: user._id,
           fullName: user.fullName,
           email: user.email,
+          phoneNumber: user.phoneNumber,
           role: user.role,
           emailVerified: user.emailVerified,
           profilePicture: user.profilePicture,

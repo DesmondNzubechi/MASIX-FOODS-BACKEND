@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.uploadProfileImage = exports.uploadEventImages = exports.uploadProductImages = exports.deleteImages = exports.uploadImages = exports.handleImageUpload = void 0;
+exports.uploadProfileImage = exports.uploadEventImages = exports.uploadMenuItemImages = exports.deleteImages = exports.uploadImages = exports.handleImageUpload = void 0;
 const multer_1 = __importDefault(require("multer"));
 const multiImageUpload_1 = require("../utils/multiImageUpload");
 const catchAsync_1 = __importDefault(require("../utils/catchAsync"));
@@ -84,20 +84,20 @@ exports.deleteImages = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
     }
 }));
 // Controller function to upload images for products specifically
-exports.uploadProductImages = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+exports.uploadMenuItemImages = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const files = req.files;
     if (!files || files.length === 0) {
-        return (0, appResponse_1.AppResponse)(res, 400, "error", "No product images provided", null);
+        return (0, appResponse_1.AppResponse)(res, 400, "error", "No menu item images provided", null);
     }
     try {
         const uploadedUrls = yield (0, multiImageUpload_1.uploadImagesToCloudinary)(files, "products");
-        return (0, appResponse_1.AppResponse)(res, 200, "success", "Product images uploaded successfully", {
+        return (0, appResponse_1.AppResponse)(res, 200, "success", "Menu item images uploaded successfully", {
             count: uploadedUrls.length,
             urls: uploadedUrls
         });
     }
     catch (error) {
-        return (0, appResponse_1.AppResponse)(res, 500, "error", "Failed to upload product images", null);
+        return (0, appResponse_1.AppResponse)(res, 500, "error", "Failed to upload menu item images", null);
     }
 }));
 // Controller function to upload images for events specifically

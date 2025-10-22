@@ -16,7 +16,7 @@ const router = express_1.default.Router();
  *       type: object
  *       required:
  *         - items
- *         - shippingAddress
+ *         - deliveryAddress
  *         - paymentMethod
  *       properties:
  *         items:
@@ -24,12 +24,22 @@ const router = express_1.default.Router();
  *           items:
  *             type: object
  *             properties:
- *               product:
+ *               menuItem:
  *                 type: string
  *               quantity:
  *                 type: number
  *               price:
  *                 type: number
+ *         customerInfo:
+ *           type: object
+ *           description: Customer information (required for unauthenticated users, optional for authenticated users)
+ *           properties:
+ *             fullName:
+ *               type: string
+ *             email:
+ *               type: string
+ *             phoneNumber:
+ *               type: string
  *         deliveryAddress:
  *           type: object
  *           properties:
@@ -56,13 +66,11 @@ const router = express_1.default.Router();
  *           type: string
  *           enum: [paystack, cash_on_delivery]
  */
-// Protect all routes after this middleware
-router.use(authController_1.protectedRoute);
 /**
  * @swagger
  * /api/v1/orders:
  *   post:
- *     summary: Create a new order
+ *     summary: Create a new order (supports both authenticated and unauthenticated users)
  *     tags: [Orders]
  *     requestBody:
  *       required: true
@@ -75,6 +83,8 @@ router.use(authController_1.protectedRoute);
  *         description: Order created successfully
  */
 router.post('/', (0, validationMiddleware_1.validateRequestBody)(validationMiddleware_1.createOrderValidationRules), orderController_1.createOrder);
+// Protect all routes after this middleware
+router.use(authController_1.protectedRoute);
 /**
  * @swagger
  * /api/v1/orders/my-orders:

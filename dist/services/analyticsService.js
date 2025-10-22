@@ -25,7 +25,7 @@ const getMonthlySales = () => __awaiter(void 0, void 0, void 0, function* () {
             $match: {
                 createdAt: { $gte: startDate },
                 status: { $ne: 'cancelled' },
-                paymentStatus: 'paid',
+                paymentStatus: 'completed',
             },
         },
         {
@@ -58,7 +58,7 @@ const getTopMenuItems = (limit = 10) => __awaiter(void 0, void 0, void 0, functi
         { $unwind: '$items' },
         {
             $group: {
-                _id: '$items.product',
+                _id: '$items.menuItem',
                 totalSold: { $sum: '$items.quantity' },
                 totalRevenue: { $sum: { $multiply: ['$items.price', '$items.quantity'] } },
             },
@@ -70,14 +70,14 @@ const getTopMenuItems = (limit = 10) => __awaiter(void 0, void 0, void 0, functi
                 from: 'menus',
                 localField: '_id',
                 foreignField: '_id',
-                as: 'product',
+                as: 'menuItem',
             },
         },
-        { $unwind: '$product' },
+        { $unwind: '$menuItem' },
         {
             $project: {
-                _id: '$product._id',
-                name: '$product.name',
+                _id: '$menuItem._id',
+                name: '$menuItem.name',
                 totalSold: 1,
                 totalRevenue: 1,
             },
@@ -100,10 +100,10 @@ const getSalesByCategory = () => __awaiter(void 0, void 0, void 0, function* () 
                 from: 'menus',
                 localField: 'items.product',
                 foreignField: '_id',
-                as: 'product',
+                as: 'menuItem',
             },
         },
-        { $unwind: '$product' },
+        { $unwind: '$menuItem' },
         {
             $group: {
                 _id: '$product.category',

@@ -23,7 +23,7 @@ export const createMenuItem = catchAsync(async (req: Request, res: Response) => 
   const {
     name,
     description,
-    price, 
+    price,  
     category,
     images,
     availability,
@@ -164,7 +164,7 @@ export const getMenuItem = catchAsync(async (req: Request, res: Response) => {
   if (!menuItem) {
     return AppResponse(res, 404, "error", "Menu item not found", null);
   }
-
+ 
   return AppResponse(
     res,
     200,

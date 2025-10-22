@@ -1,5 +1,5 @@
 import Order from '../models/orderModel';
-import Product from '../models/menuModel';
+import Menu from '../models/menuModel';
 import { startOfMonth, endOfMonth, subMonths, format } from 'date-fns';
 
 // Get sales data for the last 12 months
@@ -12,7 +12,7 @@ export const getMonthlySales = async () => {
       $match: {
         createdAt: { $gte: startDate },
         status: { $ne: 'cancelled' },
-        paymentStatus: 'paid',
+        paymentStatus: 'completed',
       },
     },
     {
@@ -46,7 +46,7 @@ export const getTopMenuItems = async (limit = 10) => {
     { $unwind: '$items' },
     {
       $group: {
-        _id: '$items.product',
+        _id: '$items.menuItem',
         totalSold: { $sum: '$items.quantity' },
         totalRevenue: { $sum: { $multiply: ['$items.price', '$items.quantity'] } },
       },
@@ -58,14 +58,14 @@ export const getTopMenuItems = async (limit = 10) => {
         from: 'menus',
         localField: '_id',
         foreignField: '_id',
-        as: 'product',
+        as: 'menuItem',
       },
     },
-    { $unwind: '$product' },
+    { $unwind: '$menuItem' },
     {
       $project: {
-        _id: '$product._id',
-        name: '$product.name',
+        _id: '$menuItem._id',
+        name: '$menuItem.name',
         totalSold: 1,
         totalRevenue: 1,
       },
@@ -89,10 +89,10 @@ export const getSalesByCategory = async () => {
         from: 'menus',
         localField: 'items.product',
         foreignField: '_id',
-        as: 'product',
+        as: 'menuItem',
       },
     },
-    { $unwind: '$product' },
+    { $unwind: '$menuItem' },
     {
       $group: {
         _id: '$product.category',
@@ -147,7 +147,7 @@ export const getCustomerDemographics = async () => {
 
 // Get inventory status
 export const getInventoryStatus = async () => {
-  const inventoryStatus = await Product.aggregate([
+  const inventoryStatus = await Menu.aggregate([
     {
       $group: {
         _id: '$category',

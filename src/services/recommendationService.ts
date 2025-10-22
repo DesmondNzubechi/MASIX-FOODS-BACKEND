@@ -1,4 +1,4 @@
-import Product from '../models/menuModel';
+import Menu from '../models/menuModel';
 import Order from '../models/orderModel';
 import { AppError } from '../errors/appError';
 
@@ -8,7 +8,7 @@ export const getPopularMenuItems = async (limit = 10) => {
     { $unwind: '$items' },
     {
       $group: {
-        _id: '$items.product',
+        _id: '$items.menuItem',
         totalSold: { $sum: '$items.quantity' },
       },
     },
@@ -19,16 +19,16 @@ export const getPopularMenuItems = async (limit = 10) => {
         from: 'menus',
         localField: '_id',
         foreignField: '_id',
-        as: 'product',
+        as: 'menuItem',
       },
     },
-    { $unwind: '$product' },
+    { $unwind: '$menuItem' },
     {
       $project: {
-        _id: '$product._id',
-        name: '$product.name',
-        price: '$product.price',
-        images: '$product.images',
+        _id: '$menuItem._id',
+        name: '$menuItem.name',
+        price: '$menuItem.price',
+        images: '$menuItem.images',
         totalSold: 1,
       },
     },
@@ -39,12 +39,12 @@ export const getPopularMenuItems = async (limit = 10) => {
 
 // Get similar menu items based on category and price range
 export const getSimilarMenuItems = async (menuItemId: string, limit = 5) => {
-  const menuItem = await Product.findById(menuItemId);
+  const menuItem = await Menu.findById(menuItemId);
   if (!menuItem) {
     throw new AppError('Menu item not found', 404);
   }
 
-  const similarMenuItems = await Product.find({
+  const similarMenuItems = await Menu.find({
     _id: { $ne: menuItemId },
     category: menuItem.category,
     price: {
@@ -62,7 +62,7 @@ export const getSimilarMenuItems = async (menuItemId: string, limit = 5) => {
 export const getPersonalizedRecommendations = async (userId: string, limit = 10) => {
   // Get user's order history
   const userOrders = await Order.find({ user: userId })
-    .populate('items.product');
+    .populate('items.menuItem');
 
   if (userOrders.length === 0) {
     // If no order history, return popular menus
@@ -73,18 +73,18 @@ export const getPersonalizedRecommendations = async (userId: string, limit = 10)
   const userCategories = new Set();
   userOrders.forEach(order => {
     order.items.forEach(item => {
-      if (typeof item.product === 'object' && item.product !== null && 'category' in item.product) {
-        userCategories.add((item.product as any).category);
+      if (typeof item.menuItem === 'object' && item.menuItem !== null && 'category' in item.menuItem) {
+        userCategories.add((item.menuItem as any).category);
       }
     });
   });
 
   // Get menus from user's preferred categories
-  const recommendations = await Product.find({
+  const recommendations = await Menu.find({
     category: { $in: Array.from(userCategories) },
     _id: {
       $nin: userOrders.flatMap(order =>
-        order.items.map(item => (typeof item.product === 'object' && item.product !== null && '_id' in item.product ? (item.product as any)._id : undefined))
+        order.items.map(item => (typeof item.menuItem === 'object' && item.menuItem !== null && '_id' in item.menuItem ? (item.menuItem as any)._id : undefined))
       ),
     },
   })
@@ -96,11 +96,11 @@ export const getPersonalizedRecommendations = async (userId: string, limit = 10)
 };
 
 // Get trending menus (menus with recent sales)
-export const getTrendingProducts = async (limit = 10) => {
+export const getTrendingMenuItems = async (limit = 10) => {
   const thirtyDaysAgo = new Date();
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-  const trendingProducts = await Order.aggregate([
+  const trendingMenuItems = await Order.aggregate([
     {
       $match: {
         createdAt: { $gte: thirtyDaysAgo },
@@ -110,7 +110,7 @@ export const getTrendingProducts = async (limit = 10) => {
     { $unwind: '$items' },
     {
       $group: {
-        _id: '$items.product',
+        _id: '$items.menuItem',
         recentSales: { $sum: '$items.quantity' },
       },
     },
@@ -121,62 +121,20 @@ export const getTrendingProducts = async (limit = 10) => {
         from: 'menus',
         localField: '_id',
         foreignField: '_id',
-        as: 'product',
+        as: 'menuItem',
       },
     },
-    { $unwind: '$product' },
+    { $unwind: '$menuItem' },
     {
       $project: {
-        _id: '$product._id',
-        name: '$product.name',
-        price: '$product.price',
-        images: '$product.images',
+        _id: '$menuItem._id',
+        name: '$menuItem.name',
+        price: '$menuItem.price',
+        images: '$menuItem.images',
         recentSales: 1,
       },
     },
-  ]);
-
-  return trendingProducts;
-};
-
-// Get trending menu items based on recent sales
-export const getTrendingMenuItems = async (limit = 10) => {
-  const trendingMenuItems = await Order.aggregate([
-    {
-      $match: {
-        createdAt: {
-          $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) // Last 7 days
-        }
-      }
-    },
-    { $unwind: '$items' },
-    {
-      $group: {
-        _id: '$items.product',
-        recentSales: { $sum: '$items.quantity' }
-      }
-    },
-    {
-      $lookup: {
-        from: 'menus',
-        localField: '_id',
-        foreignField: '_id',
-        as: 'product'
-      }
-    },
-    { $unwind: '$product' },
-    {
-      $project: {
-        _id: '$product._id',
-        name: '$product.name',
-        price: '$product.price',
-        images: '$product.images',
-        recentSales: 1,
-      },
-    },
-    { $sort: { recentSales: -1 } },
-    { $limit: limit }
   ]);
 
   return trendingMenuItems;
-}; 
+};

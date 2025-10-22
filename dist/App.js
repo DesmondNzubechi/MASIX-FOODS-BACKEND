@@ -118,28 +118,28 @@ const swaggerOptions = {
                         },
                     },
                 },
-                Product: {
+                MenuItem: {
                     type: 'object',
                     properties: {
                         _id: {
                             type: 'string',
-                            description: 'Product ID',
+                            description: 'Menu item ID',
                         },
                         name: {
                             type: 'string',
-                            description: 'Product name',
+                            description: 'Menu item name',
                         },
                         description: {
                             type: 'string',
-                            description: 'Product description',
+                            description: 'Menu item description',
                         },
                         price: {
                             type: 'number',
-                            description: 'Product price',
+                            description: 'Menu item price',
                         },
                         category: {
                             type: 'string',
-                            description: 'Product category',
+                            description: 'Menu item category',
                         },
                         stock: {
                             type: 'integer',
@@ -164,7 +164,7 @@ const swaggerOptions = {
                         createdAt: {
                             type: 'string',
                             format: 'date-time',
-                            description: 'Product creation date',
+                            description: 'Menu item creation date',
                         },
                         updatedAt: {
                             type: 'string',
@@ -191,7 +191,7 @@ const swaggerOptions = {
                                 properties: {
                                     product: {
                                         type: 'string',
-                                        description: 'Product ID',
+                                        description: 'Menu item ID',
                                     },
                                     quantity: {
                                         type: 'integer',
@@ -268,7 +268,7 @@ const swaggerOptions = {
                         },
                         product: {
                             type: 'string',
-                            description: 'Product ID',
+                            description: 'Menu item ID',
                         },
                         rating: {
                             type: 'integer',

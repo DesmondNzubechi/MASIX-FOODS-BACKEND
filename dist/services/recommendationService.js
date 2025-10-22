@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getTrendingMenuItems = exports.getTrendingProducts = exports.getPersonalizedRecommendations = exports.getSimilarMenuItems = exports.getPopularMenuItems = void 0;
+exports.getTrendingMenuItems = exports.getPersonalizedRecommendations = exports.getSimilarMenuItems = exports.getPopularMenuItems = void 0;
 const menuModel_1 = __importDefault(require("../models/menuModel"));
 const orderModel_1 = __importDefault(require("../models/orderModel"));
 const appError_1 = require("../errors/appError");
@@ -22,7 +22,7 @@ const getPopularMenuItems = (limit = 10) => __awaiter(void 0, void 0, void 0, fu
         { $unwind: '$items' },
         {
             $group: {
-                _id: '$items.product',
+                _id: '$items.menuItem',
                 totalSold: { $sum: '$items.quantity' },
             },
         },
@@ -33,16 +33,16 @@ const getPopularMenuItems = (limit = 10) => __awaiter(void 0, void 0, void 0, fu
                 from: 'menus',
                 localField: '_id',
                 foreignField: '_id',
-                as: 'product',
+                as: 'menuItem',
             },
         },
-        { $unwind: '$product' },
+        { $unwind: '$menuItem' },
         {
             $project: {
-                _id: '$product._id',
-                name: '$product.name',
-                price: '$product.price',
-                images: '$product.images',
+                _id: '$menuItem._id',
+                name: '$menuItem.name',
+                price: '$menuItem.price',
+                images: '$menuItem.images',
                 totalSold: 1,
             },
         },
@@ -73,7 +73,7 @@ exports.getSimilarMenuItems = getSimilarMenuItems;
 const getPersonalizedRecommendations = (userId, limit = 10) => __awaiter(void 0, void 0, void 0, function* () {
     // Get user's order history
     const userOrders = yield orderModel_1.default.find({ user: userId })
-        .populate('items.product');
+        .populate('items.menuItem');
     if (userOrders.length === 0) {
         // If no order history, return popular menus
         return (0, exports.getPopularMenuItems)(limit);
@@ -82,8 +82,8 @@ const getPersonalizedRecommendations = (userId, limit = 10) => __awaiter(void 0,
     const userCategories = new Set();
     userOrders.forEach(order => {
         order.items.forEach(item => {
-            if (typeof item.product === 'object' && item.product !== null && 'category' in item.product) {
-                userCategories.add(item.product.category);
+            if (typeof item.menuItem === 'object' && item.menuItem !== null && 'category' in item.menuItem) {
+                userCategories.add(item.menuItem.category);
             }
         });
     });
@@ -91,7 +91,7 @@ const getPersonalizedRecommendations = (userId, limit = 10) => __awaiter(void 0,
     const recommendations = yield menuModel_1.default.find({
         category: { $in: Array.from(userCategories) },
         _id: {
-            $nin: userOrders.flatMap(order => order.items.map(item => (typeof item.product === 'object' && item.product !== null && '_id' in item.product ? item.product._id : undefined))),
+            $nin: userOrders.flatMap(order => order.items.map(item => (typeof item.menuItem === 'object' && item.menuItem !== null && '_id' in item.menuItem ? item.menuItem._id : undefined))),
         },
     })
         .sort('-createdAt')
@@ -101,10 +101,10 @@ const getPersonalizedRecommendations = (userId, limit = 10) => __awaiter(void 0,
 });
 exports.getPersonalizedRecommendations = getPersonalizedRecommendations;
 // Get trending menus (menus with recent sales)
-const getTrendingProducts = (limit = 10) => __awaiter(void 0, void 0, void 0, function* () {
+const getTrendingMenuItems = (limit = 10) => __awaiter(void 0, void 0, void 0, function* () {
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const trendingProducts = yield orderModel_1.default.aggregate([
+    const trendingMenuItems = yield orderModel_1.default.aggregate([
         {
             $match: {
                 createdAt: { $gte: thirtyDaysAgo },
@@ -114,7 +114,7 @@ const getTrendingProducts = (limit = 10) => __awaiter(void 0, void 0, void 0, fu
         { $unwind: '$items' },
         {
             $group: {
-                _id: '$items.product',
+                _id: '$items.menuItem',
                 recentSales: { $sum: '$items.quantity' },
             },
         },
@@ -125,60 +125,19 @@ const getTrendingProducts = (limit = 10) => __awaiter(void 0, void 0, void 0, fu
                 from: 'menus',
                 localField: '_id',
                 foreignField: '_id',
-                as: 'product',
+                as: 'menuItem',
             },
         },
-        { $unwind: '$product' },
+        { $unwind: '$menuItem' },
         {
             $project: {
-                _id: '$product._id',
-                name: '$product.name',
-                price: '$product.price',
-                images: '$product.images',
+                _id: '$menuItem._id',
+                name: '$menuItem.name',
+                price: '$menuItem.price',
+                images: '$menuItem.images',
                 recentSales: 1,
             },
         },
-    ]);
-    return trendingProducts;
-});
-exports.getTrendingProducts = getTrendingProducts;
-// Get trending menu items based on recent sales
-const getTrendingMenuItems = (limit = 10) => __awaiter(void 0, void 0, void 0, function* () {
-    const trendingMenuItems = yield orderModel_1.default.aggregate([
-        {
-            $match: {
-                createdAt: {
-                    $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) // Last 7 days
-                }
-            }
-        },
-        { $unwind: '$items' },
-        {
-            $group: {
-                _id: '$items.product',
-                recentSales: { $sum: '$items.quantity' }
-            }
-        },
-        {
-            $lookup: {
-                from: 'menus',
-                localField: '_id',
-                foreignField: '_id',
-                as: 'product'
-            }
-        },
-        { $unwind: '$product' },
-        {
-            $project: {
-                _id: '$product._id',
-                name: '$product.name',
-                price: '$product.price',
-                images: '$product.images',
-                recentSales: 1,
-            },
-        },
-        { $sort: { recentSales: -1 } },
-        { $limit: limit }
     ]);
     return trendingMenuItems;
 });

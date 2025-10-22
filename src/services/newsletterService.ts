@@ -1,4 +1,5 @@
 import NewsletterSubscriber from '../models/newsletterModel';
+import User from '../models/userModel';
 import { sendEmail, sendProfessionalNewsletter } from './emailService';
 import { IBulkEmail, IBulkEmailResult } from '../interfaces/newsletter.interface';
 import { AppError } from '../errors/appError';
@@ -71,6 +72,60 @@ export class NewsletterService {
   }
 
   /**
+   * Get all registered users for bulk email
+   */
+  static async getRegisteredUsers(): Promise<any[]> {
+    try {
+      const users = await User.find({})
+        .select('email fullName firstName lastName')
+        .sort({ createdAt: -1 });
+
+      // Transform users to match subscriber format
+      return users.map(user => ({
+        _id: user._id,
+        email: user.email,
+        firstName: user.firstName || user.fullName?.split(' ')[0],
+        lastName: user.lastName || user.fullName?.split(' ').slice(1).join(' '),
+        fullName: user.fullName,
+        isActive: true,
+        subscribedAt: user.createdAt,
+        source: 'registered_user',
+        tags: ['registered_user']
+      }));
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  /**
+   * Get all recipients for bulk email (newsletter subscribers + registered users)
+   */
+  static async getAllEmailRecipients(tags?: string[]): Promise<any[]> {
+    try {
+      // Get newsletter subscribers
+      const subscribers = await this.getActiveSubscribers(tags);
+      
+      // Get registered users
+      const registeredUsers = await this.getRegisteredUsers();
+      
+      // Combine both lists and remove duplicates based on email
+      const allRecipients = [...subscribers];
+      const subscriberEmails = new Set(subscribers.map(s => s.email.toLowerCase()));
+      
+      // Add registered users who are not already newsletter subscribers
+      registeredUsers.forEach(user => {
+        if (!subscriberEmails.has(user.email.toLowerCase())) {
+          allRecipients.push(user);
+        }
+      });
+      
+      return allRecipients;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  /**
    * Get all active subscribers
    */
   static async getActiveSubscribers(tags?: string[]): Promise<any[]> {
@@ -127,23 +182,23 @@ export class NewsletterService {
   }
 
   /**
-   * Send bulk emails to all active subscribers
+   * Send bulk emails to all active subscribers and registered users
    */
   static async sendBulkEmail(bulkEmailData: IBulkEmail): Promise<IBulkEmailResult> {
     try {
       const { subject, message, htmlContent, tags, companyName, companyWebsite } = bulkEmailData;
       
-      // Get subscribers based on tags
-      const subscribers = await this.getActiveSubscribers(tags);
+      // Get all recipients (newsletter subscribers + registered users)
+      const recipients = await this.getAllEmailRecipients(tags);
       
-      if (subscribers.length === 0) {
-        return {
+      if (recipients.length === 0) {
+        return { 
           totalSubscribers: 0,
           emailsSent: 0,
           emailsFailed: 0,
           failedEmails: [],
           success: false,
-          message: 'No active subscribers found'
+          message: 'No recipients found'
         };
       }
 
@@ -153,18 +208,18 @@ export class NewsletterService {
 
       // Send emails in batches to avoid overwhelming the email service
       const batchSize = 50;
-      const batches = Math.ceil(subscribers.length / batchSize);
+      const batches = Math.ceil(recipients.length / batchSize);
 
       for (let i = 0; i < batches; i++) {
         const start = i * batchSize;
-        const end = Math.min(start + batchSize, subscribers.length);
-        const batch = subscribers.slice(start, end);
+        const end = Math.min(start + batchSize, recipients.length);
+        const batch = recipients.slice(start, end);
 
         // Process batch concurrently
-        const batchPromises = batch.map(async (subscriber) => {
+        const batchPromises = batch.map(async (recipient) => {
           try {
             // Use professional newsletter template
-            await sendProfessionalNewsletter(subscriber, {
+            await sendProfessionalNewsletter(recipient, {
               subject,
               message,
               htmlContent,
@@ -172,17 +227,19 @@ export class NewsletterService {
               companyWebsite: companyWebsite || process.env.ORIGIN_URL || 'https://masixfoods.com'
             });
 
-            // Update last email sent timestamp
-            await NewsletterSubscriber.findByIdAndUpdate(subscriber._id, {
-              lastEmailSent: new Date()
-            });
+            // Update last email sent timestamp for newsletter subscribers only
+            if (recipient.source !== 'registered_user') {
+              await NewsletterSubscriber.findByIdAndUpdate(recipient._id, {
+                lastEmailSent: new Date()
+              });
+            }
 
             emailsSent++;
-            return { success: true, email: subscriber.email };
+            return { success: true, email: recipient.email };
           } catch (error) {
             emailsFailed++;
-            failedEmails.push(subscriber.email);
-            return { success: false, email: subscriber.email, error: error instanceof Error ? error.message : 'Unknown error' };
+            failedEmails.push(recipient.email);
+            return { success: false, email: recipient.email, error: error instanceof Error ? error.message : 'Unknown error' };
           }
         });
 
@@ -196,12 +253,12 @@ export class NewsletterService {
       }
 
       return {
-        totalSubscribers: subscribers.length,
+        totalSubscribers: recipients.length,
         emailsSent,
         emailsFailed,
         failedEmails,
-        success: emailsFailed === 0,
-        message: `Bulk email completed. ${emailsSent} emails sent successfully, ${emailsFailed} failed.`
+        success: emailsSent > 0,
+        message: `Bulk email sent successfully. ${emailsSent} emails sent, ${emailsFailed} failed.`
       };
 
     } catch (error) {

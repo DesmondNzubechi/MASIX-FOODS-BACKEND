@@ -8,6 +8,7 @@ import {
 import {
   getDashboardOverview,
   getMenuItems,
+  createMenuItem,
   updateMenuItem,
   deleteMenuItem,
   getOrders,
@@ -55,10 +56,10 @@ const router = express.Router();
  *           type: array
  *           items:
  *             $ref: '#/components/schemas/Order'
- *         lowStockProducts:
+ *         lowStockMenuItems:
  *           type: array
  *           items:
- *             $ref: '#/components/schemas/Product'
+ *             $ref: '#/components/schemas/MenuItem'
  *         pendingReviews:
  *           type: array
  *           items:
@@ -114,7 +115,7 @@ router.get('/dashboard', getDashboardOverview);
  *                         type: number
  *                       orderCount:
  *                         type: number
- *                 topProducts:
+ *                 topMenuItems:
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/Product'
@@ -151,7 +152,7 @@ router.get('/dashboard', getDashboardOverview);
  *                     properties:
  *                       category:
  *                         type: string
- *                       totalProducts:
+ *                       totalMenuItems:
  *                         type: number
  *                       lowStock:
  *                         type: number
@@ -214,7 +215,7 @@ router.get('/analytics/monthly-sales', getMonthlySalesData);
  *             schema:
  *               type: object
  *               properties:
- *                 topProducts:
+ *                 topMenuItems:
  *                   type: array
  *                   items:
  *                     $ref: '#/components/schemas/Product'
@@ -308,7 +309,7 @@ router.get('/analytics/customer-demographics', getCustomerDemographicsData);
  *                     properties:
  *                       category:
  *                         type: string
- *                       totalProducts:
+ *                       totalMenuItems:
  *                         type: number
  *                       lowStock:
  *                         type: number
@@ -350,7 +351,7 @@ router.get('/analytics/inventory-status', getInventoryStatusData);
  *         description: Filter by category
  *     responses:
  *       200:
- *         description: Products retrieved successfully
+ *         description: Menu items retrieved successfully
  *         content:
  *           application/json:
  *             schema:
@@ -372,6 +373,44 @@ router.get('/menu', getMenuItems);
 
 /**
  * @swagger
+ * /api/v1/admin/menu:
+ *   post:
+ *     summary: Create a new menu item
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/MenuItem'
+ *     responses:
+ *       201:
+ *         description: Menu item created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     menuItem:
+ *                       $ref: '#/components/schemas/MenuItem'
+ *       400:
+ *         description: Bad request
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden - Admin access required
+ */
+router.post('/menu', validateRequestBody(menuValidationRules), createMenuItem);
+
+/**
+ * @swagger
  * /api/v1/admin/products/{id}:
  *   patch:
  *     summary: Update a product
@@ -384,16 +423,16 @@ router.get('/menu', getMenuItems);
  *         required: true
  *         schema:
  *           type: string
- *         description: Product ID
+ *         description: Menu item ID
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/Product'
+ *             $ref: '#/components/schemas/MenuItem'
  *     responses:
  *       200:
- *         description: Product updated successfully
+ *         description: Menu item updated successfully
  *         content:
  *           application/json:
  *             schema:
@@ -415,10 +454,10 @@ router.get('/menu', getMenuItems);
  *         required: true
  *         schema:
  *           type: string
- *         description: Product ID
+ *         description: Menu item ID
  *     responses:
  *       204:
- *         description: Product deleted successfully
+ *         description: Menu item deleted successfully
  */
 router.patch('/menu/:id', validateRequestBody(menuValidationRules), updateMenuItemWithImages);
 router.delete('/menu/:id', deleteMenuItem);

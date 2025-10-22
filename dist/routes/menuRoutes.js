@@ -140,7 +140,7 @@ router
  *       200:
  *         description: List of menu items retrieved successfully
  */
-router.route("/").get(menuController_1.getMenuItems);
+router.route("/").get(menuController_1.getPublishedMenuItems);
 /**
  * @swagger
  * /api/v1/menu/top:

@@ -6,10 +6,11 @@ import {
 } from '../middleware/validationMiddleware';
 import {
   createReview,
-  getProductReviews, 
+  getMenuItemReviews, 
   updateReviewStatus,
   deleteReview,
   getPendingReviews,
+  getAllReviews,
 } from '../controllers/reviewController';
 
 const router = express.Router();
@@ -19,26 +20,26 @@ router.use(protectedRoute);
  
 /**
  * @swagger  
- * /api/v1/reviews/product/{productId}:  
+ * /api/v1/reviews/menu-item/{menuItemId}:  
  *   get:
- *     summary: Get all reviews for a product
+ *     summary: Get all reviews for a menu item
  *     tags: [Reviews]
  *     security:
  *       - bearerAuth: []
  *     parameters:
  *       - in: path
- *         name: productId
+ *         name: menuItemId
  *         required: true
  *         schema:
  *           type: string
- *         description: Product ID
+ *         description: Menu item ID
  *     responses:
  *       200:
- *         description: List of reviews for the product
+ *         description: List of reviews for the menu item
  *       401:
  *         description: Unauthorized
  */
-router.get('/product/:productId', getProductReviews);
+router.get('/menu-item/:menuItemId', getMenuItemReviews);
 
 /**
  * @swagger
@@ -55,13 +56,13 @@ router.get('/product/:productId', getProductReviews);
  *           schema:
  *             type: object
  *             required:
- *               - productId
+ *               - menuItemId
  *               - rating
  *               - comment
  *             properties:
- *               productId:
+ *               menuItemId:
  *                 type: string
- *                 description: Product ID
+ *                 description: Menu item ID
  *               rating:
  *                 type: integer
  *                 minimum: 1
@@ -125,6 +126,124 @@ router.use(restrictedRoute(['admin']));
  *         description: Forbidden - Admin access required
  */
 router.get('/pending', getPendingReviews);
+
+/**
+ * @swagger
+ * /api/v1/reviews/all:
+ *   get:
+ *     summary: Get all reviews including rejected, approved, and pending (admin only)
+ *     tags: [Reviews]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *         description: Page number
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *         description: Number of reviews per page
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [pending, approved, rejected]
+ *         description: Filter by review status
+ *       - in: query
+ *         name: menuItemId
+ *         schema:
+ *           type: string
+ *         description: Filter by menu item ID
+ *       - in: query
+ *         name: userId
+ *         schema:
+ *           type: string
+ *         description: Filter by user ID
+ *     responses:
+ *       200:
+ *         description: List of all reviews with pagination
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                 results:
+ *                   type: integer
+ *                 total:
+ *                   type: integer
+ *                 pagination:
+ *                   type: object
+ *                   properties:
+ *                     currentPage:
+ *                       type: integer
+ *                     totalPages:
+ *                       type: integer
+ *                     totalItems:
+ *                       type: integer
+ *                     itemsPerPage:
+ *                       type: integer
+ *                     hasNextPage:
+ *                       type: boolean
+ *                     hasPrevPage:
+ *                       type: boolean
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     reviews:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           _id:
+ *                             type: string
+ *                           user:
+ *                             type: object
+ *                             properties:
+ *                               _id:
+ *                                 type: string
+ *                               fullName:
+ *                                 type: string
+ *                               email:
+ *                                 type: string
+ *                           menuItem:
+ *                             type: object
+ *                             properties:
+ *                               _id:
+ *                                 type: string
+ *                               name:
+ *                                 type: string
+ *                               price:
+ *                                 type: number
+ *                               images:
+ *                                 type: array
+ *                                 items:
+ *                                   type: string
+ *                           rating:
+ *                             type: integer
+ *                           comment:
+ *                             type: string
+ *                           status:
+ *                             type: string
+ *                             enum: [pending, approved, rejected]
+ *                           createdAt:
+ *                             type: string
+ *                             format: date-time
+ *                           updatedAt:
+ *                             type: string
+ *                             format: date-time
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden - Admin access required
+ */
+router.get('/all', getAllReviews);
 
 /**
  * @swagger

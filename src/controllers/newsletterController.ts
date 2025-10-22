@@ -93,7 +93,7 @@ export const getSubscriberStats = catchAsync(async (req: Request, res: Response,
 });
 
 /**
- * Send bulk email to subscribers (Admin only)
+ * Send bulk email to subscribers and registered users (Admin only)
  */
 export const sendBulkEmail = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
   const { subject, message, htmlContent, tags, scheduledFor, companyName, companyWebsite } = req.body;
@@ -116,7 +116,7 @@ export const sendBulkEmail = catchAsync(async (req: Request, res: Response, next
     companyWebsite: companyWebsite || process.env.ORIGIN_URL || 'https://masixfoods.com'
   });
 
-  return AppResponse(
+  return AppResponse( 
     res, 
     200,
     'success',

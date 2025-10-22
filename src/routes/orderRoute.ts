@@ -26,7 +26,7 @@ const router = express.Router();
  *       type: object
  *       required:
  *         - items
- *         - shippingAddress
+ *         - deliveryAddress
  *         - paymentMethod
  *       properties:
  *         items:
@@ -34,12 +34,22 @@ const router = express.Router();
  *           items:
  *             type: object
  *             properties:
- *               product:
+ *               menuItem:
  *                 type: string
  *               quantity:
  *                 type: number
  *               price:
  *                 type: number
+ *         customerInfo:
+ *           type: object
+ *           description: Customer information (required for unauthenticated users, optional for authenticated users)
+ *           properties:
+ *             fullName:
+ *               type: string
+ *             email:
+ *               type: string
+ *             phoneNumber:
+ *               type: string
  *         deliveryAddress:
  *           type: object
  *           properties:
@@ -69,14 +79,11 @@ const router = express.Router();
 
 
 
-// Protect all routes after this middleware
-router.use(protectedRoute);
-
 /**
  * @swagger
  * /api/v1/orders:
  *   post:
- *     summary: Create a new order
+ *     summary: Create a new order (supports both authenticated and unauthenticated users)
  *     tags: [Orders]
  *     requestBody:
  *       required: true
@@ -89,6 +96,9 @@ router.use(protectedRoute);
  *         description: Order created successfully
  */
 router.post('/', validateRequestBody(createOrderValidationRules), createOrder);
+
+// Protect all routes after this middleware
+router.use(protectedRoute);
   
 /**
  * @swagger

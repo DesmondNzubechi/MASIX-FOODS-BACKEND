@@ -18,7 +18,7 @@ const router = express_1.default.Router();
  *         name: limit
  *         schema:
  *           type: integer
- *         description: Number of products to return
+ *         description: Number of menu items to return
  *     responses:
  *       200:
  *         description: Popular products retrieved successfully
@@ -37,7 +37,7 @@ const router = express_1.default.Router();
  *                     products:
  *                       type: array
  *                       items:
- *                         $ref: '#/components/schemas/Product'
+ *                         $ref: '#/components/schemas/MenuItem'
  */
 /**
  * @swagger
@@ -50,7 +50,7 @@ const router = express_1.default.Router();
  *         name: limit
  *         schema:
  *           type: integer
- *         description: Number of products to return
+ *         description: Number of menu items to return
  *     responses:
  *       200:
  *         description: Trending products retrieved successfully
@@ -69,7 +69,7 @@ const router = express_1.default.Router();
  *                     products:
  *                       type: array
  *                       items:
- *                         $ref: '#/components/schemas/Product'
+ *                         $ref: '#/components/schemas/MenuItem'
  */
 /**
  * @swagger
@@ -83,12 +83,12 @@ const router = express_1.default.Router();
  *         required: true
  *         schema:
  *           type: string
- *         description: Product ID to find similar products for
+ *         description: Menu item ID to find similar menu items for
  *       - in: query
  *         name: limit
  *         schema:
  *           type: integer
- *         description: Number of products to return
+ *         description: Number of menu items to return
  *     responses:
  *       200:
  *         description: Similar products retrieved successfully
@@ -107,7 +107,7 @@ const router = express_1.default.Router();
  *                     products:
  *                       type: array
  *                       items:
- *                         $ref: '#/components/schemas/Product'
+ *                         $ref: '#/components/schemas/MenuItem'
  */
 /**
  * @swagger
@@ -122,7 +122,7 @@ const router = express_1.default.Router();
  *         name: limit
  *         schema:
  *           type: integer
- *         description: Number of products to return
+ *         description: Number of menu items to return
  *     responses:
  *       200:
  *         description: Personalized recommendations retrieved successfully
@@ -141,7 +141,7 @@ const router = express_1.default.Router();
  *                     products:
  *                       type: array
  *                       items:
- *                         $ref: '#/components/schemas/Product'
+ *                         $ref: '#/components/schemas/MenuItem'
  */
 // Public routes
 router.get('/popular', recommendationController_1.getPopularMenuItems);

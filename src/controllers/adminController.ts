@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import catchAsync from '../utils/catchAsync';
 import { AppError } from '../errors/appError';
 import Order from '../models/orderModel';
-import Product from '../models/menuModel';
+import Menu from '../models/menuModel';
 import User from '../models/userModel';
 import Review from '../models/reviewModel';
 import { startOfDay, endOfDay, subDays } from 'date-fns';
@@ -34,7 +34,7 @@ export const getDashboardOverview = catchAsync(async (req: Request, res: Respons
         $match: {
           createdAt: { $gte: startOfDay(today) },
           status: { $ne: 'cancelled' },
-          paymentStatus: 'paid',
+          paymentStatus: 'completed',
         },
       },
       {
@@ -50,7 +50,7 @@ export const getDashboardOverview = catchAsync(async (req: Request, res: Respons
         $match: {
           createdAt: { $gte: lastWeek },
           status: { $ne: 'cancelled' },
-          paymentStatus: 'paid',
+          paymentStatus: 'completed',
         },
       },
       {
@@ -65,7 +65,7 @@ export const getDashboardOverview = catchAsync(async (req: Request, res: Respons
       {
         $match: {
           status: { $ne: 'cancelled' },
-          paymentStatus: 'paid',
+          paymentStatus: 'completed',
         },
       },
       {
@@ -79,19 +79,19 @@ export const getDashboardOverview = catchAsync(async (req: Request, res: Respons
 
   // Get recent orders
   const recentOrders = await Order.find()
-    .populate('user', 'name email')
+    .populate('user', 'fullName email')
     .sort('-createdAt')
     .limit(5);
 
-  // Get inventory warnings (products with low stock)
-  const lowStockProducts = await Product.find({ stock: { $lt: 10 } })
+  // Get inventory warnings (menu items with low stock)
+  const lowStockMenuItems = await Menu.find({ stock: { $lt: 10 } })
     .select('name stock price')
     .limit(5);
 
   // Get pending reviews
   const pendingReviews = await Review.find({ status: 'pending' })
-    .populate('user', 'name')
-    .populate('product', 'name')
+    .populate('user', 'fullName')
+    .populate('menuItem', 'name')
     .sort('-createdAt')
     .limit(5);
 
@@ -104,13 +104,13 @@ export const getDashboardOverview = catchAsync(async (req: Request, res: Respons
         total: totalSales[0]?.total || 0,
       },
       recentOrders,
-      lowStockProducts,
+      lowStockMenuItems,
       pendingReviews,
     },
   });
 });
 
-// Product Management
+// Menu Management
 export const getMenuItems = catchAsync(async (req: Request, res: Response) => {
   const { page = 1, limit = 10, search, category } = req.query;
   const query: any = {};
@@ -123,25 +123,25 @@ export const getMenuItems = catchAsync(async (req: Request, res: Response) => {
     query.category = category;
   }
 
-  const products = await Product.find(query)
+  const menuItems = await Menu.find(query)
     .sort('-createdAt')
     .skip((Number(page) - 1) * Number(limit))
     .limit(Number(limit));
 
-  const total = await Product.countDocuments(query);
+  const total = await Menu.countDocuments(query);
 
   res.status(200).json({
     status: 'success',
-    results: products.length,
+    results: menuItems.length,
     total,
     data: {
-      products,
+      menuItems,
     },
   });
 });
 
-export const createProduct = catchAsync(async (req: Request, res: Response) => {
-  const { images, ...productData } = req.body;
+export const createMenuItem = catchAsync(async (req: Request, res: Response) => {
+  const { images, ...menuItemData } = req.body;
 
   // Upload images if provided
   let uploadedImages: UploadedImage[] = [];
@@ -151,8 +151,8 @@ export const createProduct = catchAsync(async (req: Request, res: Response) => {
     );
   }
 
-  const product = await Product.create({
-    ...productData,
+  const menuItem = await Menu.create({
+    ...menuItemData,
     images: uploadedImages.map(img => ({
       url: img.url,
       publicId: img.publicId,
@@ -162,17 +162,17 @@ export const createProduct = catchAsync(async (req: Request, res: Response) => {
   res.status(201).json({
     status: 'success',
     data: {
-      product,
+      menuItem,
     },
   });
 });
 
 export const updateMenuItem = catchAsync(async (req: Request, res: Response) => {
   const { images, ...updateData } = req.body;
-  const product = await Product.findById(req.params.id);
+  const menuItem = await Menu.findById(req.params.id);
 
-  if (!product) {
-    throw new AppError('No product found with that ID', 404);
+  if (!menuItem) {
+    throw new AppError('No menu item found with that ID', 404);
   }
 
   // Handle image updates
@@ -182,7 +182,7 @@ export const updateMenuItem = catchAsync(async (req: Request, res: Response) => 
     );
 
     // Delete old images if specified
-    const imagesArray = Array.isArray(product.images) ? product.images : [];
+    const imagesArray = Array.isArray(menuItem.images) ? menuItem.images : [];
     const imagesPublicIds: string[] = Array.isArray(images) ? images : [];
     const imagesToDelete = imagesArray.filter((img) => {
       if (typeof img === 'object' && img !== null && 'publicId' in img) {
@@ -210,7 +210,7 @@ export const updateMenuItem = catchAsync(async (req: Request, res: Response) => 
     ];
   }
 
-  const updatedProduct = await Product.findByIdAndUpdate(
+  const updatedMenuItem = await Menu.findByIdAndUpdate(
     req.params.id,
     updateData,
     {
@@ -222,20 +222,20 @@ export const updateMenuItem = catchAsync(async (req: Request, res: Response) => 
   res.status(200).json({
     status: 'success',
     data: {
-      product: updatedProduct,
+      menuItem: updatedMenuItem,
     },
   });
 });
 
 export const deleteMenuItem = catchAsync(async (req: Request, res: Response) => {
-  const product = await Product.findById(req.params.id);
+  const menuItem = await Menu.findById(req.params.id);
 
-  if (!product) {
-    throw new AppError('No product found with that ID', 404);
+  if (!menuItem) {
+    throw new AppError('No menu item found with that ID', 404);
   }
 
-  // Delete all product images
-  const imagesArray = Array.isArray(product.images) ? product.images : [];
+  // Delete all menu item images
+  const imagesArray = Array.isArray(menuItem.images) ? menuItem.images : [];
   const imagesToDelete = imagesArray.filter((img) => {
     if (typeof img === 'object' && img !== null && 'publicId' in img) {
       return true;
@@ -249,7 +249,7 @@ export const deleteMenuItem = catchAsync(async (req: Request, res: Response) => 
     return Promise.resolve();
   }));
 
-  await Product.findByIdAndDelete(req.params.id);
+  await Menu.findByIdAndDelete(req.params.id);
 
   res.status(204).json({
     status: 'success',
@@ -278,7 +278,7 @@ export const getOrders = catchAsync(async (req: Request, res: Response) => {
   }
 
   const orders = await Order.find(query)
-    .populate('user', 'name email')
+    .populate('user', 'fullName email')
     .sort('-createdAt')
     .skip((Number(page) - 1) * Number(limit))
     .limit(Number(limit));
@@ -359,8 +359,8 @@ export const getReviews = catchAsync(async (req: Request, res: Response) => {
   }
 
   const reviews = await Review.find(query)
-    .populate('user', 'name')
-    .populate('product', 'name')
+    .populate('user', 'fullName')
+    .populate('menuItem', 'name')
     .sort('-createdAt')
     .skip((Number(page) - 1) * Number(limit))
     .limit(Number(limit));
@@ -381,7 +381,7 @@ export const getReviews = catchAsync(async (req: Request, res: Response) => {
 export const getAnalytics = catchAsync(async (req: Request, res: Response) => {
   const [
     monthlySales,
-    topProducts,
+    topMenuItems,
     salesByCategory,
     customerDemographics,
     inventoryStatus,
@@ -397,7 +397,7 @@ export const getAnalytics = catchAsync(async (req: Request, res: Response) => {
     status: 'success',
     data: {
       monthlySales,
-      topProducts,
+      topMenuItems,
       salesByCategory,
       customerDemographics,
       inventoryStatus,

@@ -3,7 +3,7 @@ import {
   handleImageUpload,
   uploadImages,
   deleteImages,
-  uploadProductImages,
+  uploadMenuItemImages,
   uploadEventImages,
   uploadProfileImage
 } from "../controllers/imageUploadController";
@@ -17,8 +17,8 @@ router.post("/upload", protectedRoute, handleImageUpload, uploadImages);
 // Delete images route (protected)
 router.delete("/delete", protectedRoute, deleteImages);
 
-// Product-specific image upload (protected)
-router.post("/products", protectedRoute, handleImageUpload, uploadProductImages);
+// Menu item-specific image upload (protected)
+router.post("/menu-items", protectedRoute, handleImageUpload, uploadMenuItemImages);
 
 // Event-specific image upload (protected)
 router.post("/events", protectedRoute, handleImageUpload, uploadEventImages);

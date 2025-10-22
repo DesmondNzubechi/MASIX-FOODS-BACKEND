@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateContactForm = exports.bulkContactValidationRules = exports.contactAssignmentValidationRules = exports.contactUpdateValidationRules = exports.contactFormValidationRules = exports.productSearchValidationRules = exports.forgotPasswordValidationRules = exports.updateProfileValidationRules = exports.verifyPaymentValidationRules = exports.createPaymentValidationRules = exports.updateReviewValidationRules = exports.createReviewValidationRules = exports.deliveryAddressValidationRules = exports.orderItemValidationRules = exports.createOrderValidationRules = exports.updatePaymentStatusValidationRules = exports.updateOrderStatusValidationRules = exports.resetPasswordValidationRules = exports.changePasswordValidationRules = exports.updateMeValidationRules = exports.loginValidationRules = exports.registerValidationRules = exports.updateUserValidationRules = exports.createUserValidationRules = exports.userRoleValidationRules = exports.menuValidationRules = exports.validateRequestBody = void 0;
+exports.validateContactForm = exports.bulkContactValidationRules = exports.contactAssignmentValidationRules = exports.contactUpdateValidationRules = exports.contactFormValidationRules = exports.menuItemSearchValidationRules = exports.forgotPasswordValidationRules = exports.updateProfileValidationRules = exports.verifyPaymentValidationRules = exports.createPaymentValidationRules = exports.updateReviewValidationRules = exports.createReviewValidationRules = exports.deliveryAddressValidationRules = exports.customerInfoValidationRules = exports.orderItemValidationRules = exports.createOrderValidationRules = exports.updatePaymentStatusValidationRules = exports.updateOrderStatusValidationRules = exports.resetPasswordValidationRules = exports.changePasswordValidationRules = exports.updateMeValidationRules = exports.loginValidationRules = exports.registerValidationRules = exports.updateUserValidationRules = exports.createUserValidationRules = exports.userRoleValidationRules = exports.menuValidationRules = exports.validateRequestBody = void 0;
 const appError_1 = require("../errors/appError");
 // Email validation function
 const isValidEmail = (email) => {
@@ -237,12 +237,20 @@ exports.createOrderValidationRules = [
     { field: 'orderType', required: true, type: 'string', enum: ['delivery', 'pickup'], customMessage: 'Order type is required and must be either delivery or pickup' },
     { field: 'paymentMethod', required: true, type: 'string', enum: ['paystack', 'cash_on_delivery'], customMessage: 'Payment method is required' },
     { field: 'deliveryFee', type: 'number', min: 0, customMessage: 'Delivery fee must be a positive number' },
+    // Customer info validation (optional for authenticated users, required for unauthenticated)
+    { field: 'customerInfo', type: 'object', customMessage: 'Customer information must be an object' },
 ];
 // Order item validation rules
 exports.orderItemValidationRules = [
-    { field: 'product', required: true, type: 'string', minLength: 1, customMessage: 'Product ID is required' },
+    { field: 'menuItem', required: true, type: 'string', minLength: 1, customMessage: 'Menu item ID is required' },
     { field: 'quantity', required: true, type: 'number', min: 1, customMessage: 'Quantity is required and must be at least 1' },
     { field: 'price', required: true, type: 'number', min: 0, customMessage: 'Price is required and must be a positive number' },
+];
+// Customer info validation rules
+exports.customerInfoValidationRules = [
+    { field: 'fullName', required: true, type: 'string', minLength: 2, maxLength: 100, customMessage: 'Full name is required and must be between 2 and 100 characters' },
+    { field: 'email', required: true, type: 'string', minLength: 5, maxLength: 100, customMessage: 'Email is required and must be between 5 and 100 characters' },
+    { field: 'phoneNumber', required: true, type: 'string', minLength: 10, maxLength: 15, customMessage: 'Phone number is required and must be between 10 and 15 characters' },
 ];
 // Delivery address validation rules
 exports.deliveryAddressValidationRules = [
@@ -256,15 +264,15 @@ exports.deliveryAddressValidationRules = [
 ];
 // Review creation validation rules (enhanced)
 exports.createReviewValidationRules = [
-    { field: 'productId', required: true, type: 'string', minLength: 1, customMessage: 'Product ID is required' },
+    { field: 'menuItemId', required: true, type: 'string', minLength: 1, customMessage: 'Menu item ID is required' },
     { field: 'rating', required: true, type: 'number', min: 1, max: 5, customMessage: 'Rating is required' },
-    { field: 'title', required: true, type: 'string', minLength: 3, maxLength: 100, customMessage: 'Review title is required' },
+    // { field: 'title', required: true, type: 'string', minLength: 3, maxLength: 100, customMessage: 'Review title is required' },
     { field: 'comment', required: true, type: 'string', minLength: 10, maxLength: 1000, customMessage: 'Review comment is required' },
 ];
 // Review update validation rules
 exports.updateReviewValidationRules = [
     { field: 'rating', type: 'number', min: 1, max: 5, customMessage: 'Rating must be between 1 and 5' },
-    { field: 'title', type: 'string', minLength: 3, maxLength: 100, customMessage: 'Review title must be between 3 and 100 characters' },
+    // { field: 'title', type: 'string', minLength: 3, maxLength: 100, customMessage: 'Review title must be between 3 and 100 characters' },
     { field: 'comment', type: 'string', minLength: 10, maxLength: 1000, customMessage: 'Review comment must be between 10 and 1000 characters' },
 ];
 // Payment validation rules
@@ -289,8 +297,8 @@ exports.updateProfileValidationRules = [
 exports.forgotPasswordValidationRules = [
     { field: 'email', required: true, type: 'string', minLength: 5, maxLength: 100, customValidation: (value) => isValidEmail(value), customMessage: 'Please provide a valid email address' },
 ];
-// Product search/filter validation rules
-exports.productSearchValidationRules = [
+// Menu item search/filter validation rules
+exports.menuItemSearchValidationRules = [
     { field: 'search', type: 'string', minLength: 1, maxLength: 100, customMessage: 'Search term must be between 1 and 100 characters' },
     { field: 'category', type: 'string', minLength: 1, maxLength: 50, customMessage: 'Category must be between 1 and 50 characters' },
     { field: 'minPrice', type: 'number', min: 0, customMessage: 'Minimum price must be a positive number' },

@@ -23,7 +23,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getInventoryStatusData = exports.getCustomerDemographicsData = exports.getSalesByCategoryData = exports.getTopMenuItemsData = exports.getMonthlySalesData = exports.getAnalytics = exports.getReviews = exports.updateUserRole = exports.getUsers = exports.getOrders = exports.deleteMenuItem = exports.updateMenuItem = exports.createProduct = exports.getMenuItems = exports.getDashboardOverview = void 0;
+exports.getInventoryStatusData = exports.getCustomerDemographicsData = exports.getSalesByCategoryData = exports.getTopMenuItemsData = exports.getMonthlySalesData = exports.getAnalytics = exports.getReviews = exports.updateUserRole = exports.getUsers = exports.getOrders = exports.deleteMenuItem = exports.updateMenuItem = exports.createMenuItem = exports.getMenuItems = exports.getDashboardOverview = void 0;
 const catchAsync_1 = __importDefault(require("../utils/catchAsync"));
 const appError_1 = require("../errors/appError");
 const orderModel_1 = __importDefault(require("../models/orderModel"));
@@ -46,7 +46,7 @@ exports.getDashboardOverview = (0, catchAsync_1.default)((req, res) => __awaiter
                 $match: {
                     createdAt: { $gte: (0, date_fns_1.startOfDay)(today) },
                     status: { $ne: 'cancelled' },
-                    paymentStatus: 'paid',
+                    paymentStatus: 'completed',
                 },
             },
             {
@@ -62,7 +62,7 @@ exports.getDashboardOverview = (0, catchAsync_1.default)((req, res) => __awaiter
                 $match: {
                     createdAt: { $gte: lastWeek },
                     status: { $ne: 'cancelled' },
-                    paymentStatus: 'paid',
+                    paymentStatus: 'completed',
                 },
             },
             {
@@ -77,7 +77,7 @@ exports.getDashboardOverview = (0, catchAsync_1.default)((req, res) => __awaiter
             {
                 $match: {
                     status: { $ne: 'cancelled' },
-                    paymentStatus: 'paid',
+                    paymentStatus: 'completed',
                 },
             },
             {
@@ -90,17 +90,17 @@ exports.getDashboardOverview = (0, catchAsync_1.default)((req, res) => __awaiter
     ]);
     // Get recent orders
     const recentOrders = yield orderModel_1.default.find()
-        .populate('user', 'name email')
+        .populate('user', 'fullName email')
         .sort('-createdAt')
         .limit(5);
-    // Get inventory warnings (products with low stock)
-    const lowStockProducts = yield menuModel_1.default.find({ stock: { $lt: 10 } })
+    // Get inventory warnings (menu items with low stock)
+    const lowStockMenuItems = yield menuModel_1.default.find({ stock: { $lt: 10 } })
         .select('name stock price')
         .limit(5);
     // Get pending reviews
     const pendingReviews = yield reviewModel_1.default.find({ status: 'pending' })
-        .populate('user', 'name')
-        .populate('product', 'name')
+        .populate('user', 'fullName')
+        .populate('menuItem', 'name')
         .sort('-createdAt')
         .limit(5);
     res.status(200).json({
@@ -112,12 +112,12 @@ exports.getDashboardOverview = (0, catchAsync_1.default)((req, res) => __awaiter
                 total: ((_a = totalSales[0]) === null || _a === void 0 ? void 0 : _a.total) || 0,
             },
             recentOrders,
-            lowStockProducts,
+            lowStockMenuItems,
             pendingReviews,
         },
     });
 }));
-// Product Management
+// Menu Management
 exports.getMenuItems = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { page = 1, limit = 10, search, category } = req.query;
     const query = {};
@@ -127,49 +127,49 @@ exports.getMenuItems = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
     if (category) {
         query.category = category;
     }
-    const products = yield menuModel_1.default.find(query)
+    const menuItems = yield menuModel_1.default.find(query)
         .sort('-createdAt')
         .skip((Number(page) - 1) * Number(limit))
         .limit(Number(limit));
     const total = yield menuModel_1.default.countDocuments(query);
     res.status(200).json({
         status: 'success',
-        results: products.length,
+        results: menuItems.length,
         total,
         data: {
-            products,
+            menuItems,
         },
     });
 }));
-exports.createProduct = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const _b = req.body, { images } = _b, productData = __rest(_b, ["images"]);
+exports.createMenuItem = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const _b = req.body, { images } = _b, menuItemData = __rest(_b, ["images"]);
     // Upload images if provided
     let uploadedImages = [];
     if (req.files && Array.isArray(req.files)) {
         uploadedImages = yield Promise.all(req.files.map((file) => (0, uploadService_1.uploadImage)(file)));
     }
-    const product = yield menuModel_1.default.create(Object.assign(Object.assign({}, productData), { images: uploadedImages.map(img => ({
+    const menuItem = yield menuModel_1.default.create(Object.assign(Object.assign({}, menuItemData), { images: uploadedImages.map(img => ({
             url: img.url,
             publicId: img.publicId,
         })) }));
     res.status(201).json({
         status: 'success',
         data: {
-            product,
+            menuItem,
         },
     });
 }));
 exports.updateMenuItem = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const _c = req.body, { images } = _c, updateData = __rest(_c, ["images"]);
-    const product = yield menuModel_1.default.findById(req.params.id);
-    if (!product) {
-        throw new appError_1.AppError('No product found with that ID', 404);
+    const menuItem = yield menuModel_1.default.findById(req.params.id);
+    if (!menuItem) {
+        throw new appError_1.AppError('No menu item found with that ID', 404);
     }
     // Handle image updates
     if (req.files && Array.isArray(req.files)) {
         const uploadedImages = yield Promise.all(req.files.map((file) => (0, uploadService_1.uploadImage)(file)));
         // Delete old images if specified
-        const imagesArray = Array.isArray(product.images) ? product.images : [];
+        const imagesArray = Array.isArray(menuItem.images) ? menuItem.images : [];
         const imagesPublicIds = Array.isArray(images) ? images : [];
         const imagesToDelete = imagesArray.filter((img) => {
             if (typeof img === 'object' && img !== null && 'publicId' in img) {
@@ -195,24 +195,24 @@ exports.updateMenuItem = (0, catchAsync_1.default)((req, res) => __awaiter(void 
             ...uploadedImages.map((img) => ({ url: img.url, publicId: img.publicId })),
         ];
     }
-    const updatedProduct = yield menuModel_1.default.findByIdAndUpdate(req.params.id, updateData, {
+    const updatedMenuItem = yield menuModel_1.default.findByIdAndUpdate(req.params.id, updateData, {
         new: true,
         runValidators: true,
     });
     res.status(200).json({
         status: 'success',
         data: {
-            product: updatedProduct,
+            menuItem: updatedMenuItem,
         },
     });
 }));
 exports.deleteMenuItem = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const product = yield menuModel_1.default.findById(req.params.id);
-    if (!product) {
-        throw new appError_1.AppError('No product found with that ID', 404);
+    const menuItem = yield menuModel_1.default.findById(req.params.id);
+    if (!menuItem) {
+        throw new appError_1.AppError('No menu item found with that ID', 404);
     }
-    // Delete all product images
-    const imagesArray = Array.isArray(product.images) ? product.images : [];
+    // Delete all menu item images
+    const imagesArray = Array.isArray(menuItem.images) ? menuItem.images : [];
     const imagesToDelete = imagesArray.filter((img) => {
         if (typeof img === 'object' && img !== null && 'publicId' in img) {
             return true;
@@ -248,7 +248,7 @@ exports.getOrders = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, vo
         query.user = customer;
     }
     const orders = yield orderModel_1.default.find(query)
-        .populate('user', 'name email')
+        .populate('user', 'fullName email')
         .sort('-createdAt')
         .skip((Number(page) - 1) * Number(limit))
         .limit(Number(limit));
@@ -311,8 +311,8 @@ exports.getReviews = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, v
         query.status = status;
     }
     const reviews = yield reviewModel_1.default.find(query)
-        .populate('user', 'name')
-        .populate('product', 'name')
+        .populate('user', 'fullName')
+        .populate('menuItem', 'name')
         .sort('-createdAt')
         .skip((Number(page) - 1) * Number(limit))
         .limit(Number(limit));
@@ -328,7 +328,7 @@ exports.getReviews = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, v
 }));
 // Analytics endpoints
 exports.getAnalytics = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const [monthlySales, topProducts, salesByCategory, customerDemographics, inventoryStatus,] = yield Promise.all([
+    const [monthlySales, topMenuItems, salesByCategory, customerDemographics, inventoryStatus,] = yield Promise.all([
         (0, analyticsService_1.getMonthlySales)(),
         (0, analyticsService_1.getTopMenuItems)(),
         (0, analyticsService_1.getSalesByCategory)(),
@@ -339,7 +339,7 @@ exports.getAnalytics = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
         status: 'success',
         data: {
             monthlySales,
-            topProducts,
+            topMenuItems,
             salesByCategory,
             customerDemographics,
             inventoryStatus,

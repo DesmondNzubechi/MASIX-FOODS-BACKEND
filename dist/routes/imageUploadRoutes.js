@@ -11,8 +11,8 @@ const router = express_1.default.Router();
 router.post("/upload", authController_1.protectedRoute, imageUploadController_1.handleImageUpload, imageUploadController_1.uploadImages);
 // Delete images route (protected)
 router.delete("/delete", authController_1.protectedRoute, imageUploadController_1.deleteImages);
-// Product-specific image upload (protected)
-router.post("/products", authController_1.protectedRoute, imageUploadController_1.handleImageUpload, imageUploadController_1.uploadProductImages);
+// Menu item-specific image upload (protected)
+router.post("/menu-items", authController_1.protectedRoute, imageUploadController_1.handleImageUpload, imageUploadController_1.uploadMenuItemImages);
 // Event-specific image upload (protected)
 router.post("/events", authController_1.protectedRoute, imageUploadController_1.handleImageUpload, imageUploadController_1.uploadEventImages);
 // Profile image upload (protected)

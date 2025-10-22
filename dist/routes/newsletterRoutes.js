@@ -333,11 +333,11 @@ router.get('/stats', authController_1.protectedRoute, (0, authController_1.restr
  * @swagger
  * /api/v1/newsletter/bulk-email:
  *   post:
- *     summary: Send bulk email to subscribers (Admin only)
+ *     summary: Send bulk email to subscribers and registered users (Admin only)
  *     tags: [Newsletter]
  *     security:
  *       - bearerAuth: []
- *     description: Send a mass email to all active subscribers or filtered by tags
+ *     description: Send a mass email to all active subscribers and registered users, optionally filtered by tags
  *     requestBody:
  *       required: true
  *       content:

@@ -69,7 +69,7 @@ exports.getSubscriberStats = (0, catchAsync_1.default)((req, res, next) => __awa
     return (0, appResponse_1.AppResponse)(res, 200, 'success', 'Subscriber statistics retrieved successfully', stats);
 }));
 /**
- * Send bulk email to subscribers (Admin only)
+ * Send bulk email to subscribers and registered users (Admin only)
  */
 exports.sendBulkEmail = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     const { subject, message, htmlContent, tags, scheduledFor, companyName, companyWebsite } = req.body;

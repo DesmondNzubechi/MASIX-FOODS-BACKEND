@@ -14,6 +14,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.NewsletterService = void 0;
 const newsletterModel_1 = __importDefault(require("../models/newsletterModel"));
+const userModel_1 = __importDefault(require("../models/userModel"));
 const emailService_1 = require("./emailService");
 const appError_1 = require("../errors/appError");
 class NewsletterService {
@@ -81,6 +82,62 @@ class NewsletterService {
         });
     }
     /**
+     * Get all registered users for bulk email
+     */
+    static getRegisteredUsers() {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                const users = yield userModel_1.default.find({})
+                    .select('email fullName firstName lastName')
+                    .sort({ createdAt: -1 });
+                // Transform users to match subscriber format
+                return users.map(user => {
+                    var _a, _b;
+                    return ({
+                        _id: user._id,
+                        email: user.email,
+                        firstName: user.firstName || ((_a = user.fullName) === null || _a === void 0 ? void 0 : _a.split(' ')[0]),
+                        lastName: user.lastName || ((_b = user.fullName) === null || _b === void 0 ? void 0 : _b.split(' ').slice(1).join(' ')),
+                        fullName: user.fullName,
+                        isActive: true,
+                        subscribedAt: user.createdAt,
+                        source: 'registered_user',
+                        tags: ['registered_user']
+                    });
+                });
+            }
+            catch (error) {
+                throw error;
+            }
+        });
+    }
+    /**
+     * Get all recipients for bulk email (newsletter subscribers + registered users)
+     */
+    static getAllEmailRecipients(tags) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                // Get newsletter subscribers
+                const subscribers = yield this.getActiveSubscribers(tags);
+                // Get registered users
+                const registeredUsers = yield this.getRegisteredUsers();
+                // Combine both lists and remove duplicates based on email
+                const allRecipients = [...subscribers];
+                const subscriberEmails = new Set(subscribers.map(s => s.email.toLowerCase()));
+                // Add registered users who are not already newsletter subscribers
+                registeredUsers.forEach(user => {
+                    if (!subscriberEmails.has(user.email.toLowerCase())) {
+                        allRecipients.push(user);
+                    }
+                });
+                return allRecipients;
+            }
+            catch (error) {
+                throw error;
+            }
+        });
+    }
+    /**
      * Get all active subscribers
      */
     static getActiveSubscribers(tags) {
@@ -134,22 +191,22 @@ class NewsletterService {
         });
     }
     /**
-     * Send bulk emails to all active subscribers
+     * Send bulk emails to all active subscribers and registered users
      */
     static sendBulkEmail(bulkEmailData) {
         return __awaiter(this, void 0, void 0, function* () {
             try {
                 const { subject, message, htmlContent, tags, companyName, companyWebsite } = bulkEmailData;
-                // Get subscribers based on tags
-                const subscribers = yield this.getActiveSubscribers(tags);
-                if (subscribers.length === 0) {
+                // Get all recipients (newsletter subscribers + registered users)
+                const recipients = yield this.getAllEmailRecipients(tags);
+                if (recipients.length === 0) {
                     return {
                         totalSubscribers: 0,
                         emailsSent: 0,
                         emailsFailed: 0,
                         failedEmails: [],
                         success: false,
-                        message: 'No active subscribers found'
+                        message: 'No recipients found'
                     };
                 }
                 let emailsSent = 0;
@@ -157,33 +214,35 @@ class NewsletterService {
                 const failedEmails = [];
                 // Send emails in batches to avoid overwhelming the email service
                 const batchSize = 50;
-                const batches = Math.ceil(subscribers.length / batchSize);
+                const batches = Math.ceil(recipients.length / batchSize);
                 for (let i = 0; i < batches; i++) {
                     const start = i * batchSize;
-                    const end = Math.min(start + batchSize, subscribers.length);
-                    const batch = subscribers.slice(start, end);
+                    const end = Math.min(start + batchSize, recipients.length);
+                    const batch = recipients.slice(start, end);
                     // Process batch concurrently
-                    const batchPromises = batch.map((subscriber) => __awaiter(this, void 0, void 0, function* () {
+                    const batchPromises = batch.map((recipient) => __awaiter(this, void 0, void 0, function* () {
                         try {
                             // Use professional newsletter template
-                            yield (0, emailService_1.sendProfessionalNewsletter)(subscriber, {
+                            yield (0, emailService_1.sendProfessionalNewsletter)(recipient, {
                                 subject,
                                 message,
                                 htmlContent,
                                 companyName: companyName || 'MasixFoods',
                                 companyWebsite: companyWebsite || process.env.ORIGIN_URL || 'https://masixfoods.com'
                             });
-                            // Update last email sent timestamp
-                            yield newsletterModel_1.default.findByIdAndUpdate(subscriber._id, {
-                                lastEmailSent: new Date()
-                            });
+                            // Update last email sent timestamp for newsletter subscribers only
+                            if (recipient.source !== 'registered_user') {
+                                yield newsletterModel_1.default.findByIdAndUpdate(recipient._id, {
+                                    lastEmailSent: new Date()
+                                });
+                            }
                             emailsSent++;
-                            return { success: true, email: subscriber.email };
+                            return { success: true, email: recipient.email };
                         }
                         catch (error) {
                             emailsFailed++;
-                            failedEmails.push(subscriber.email);
-                            return { success: false, email: subscriber.email, error: error instanceof Error ? error.message : 'Unknown error' };
+                            failedEmails.push(recipient.email);
+                            return { success: false, email: recipient.email, error: error instanceof Error ? error.message : 'Unknown error' };
                         }
                     }));
                     // Wait for batch to complete before proceeding to next batch
@@ -194,12 +253,12 @@ class NewsletterService {
                     }
                 }
                 return {
-                    totalSubscribers: subscribers.length,
+                    totalSubscribers: recipients.length,
                     emailsSent,
                     emailsFailed,
                     failedEmails,
-                    success: emailsFailed === 0,
-                    message: `Bulk email completed. ${emailsSent} emails sent successfully, ${emailsFailed} failed.`
+                    success: emailsSent > 0,
+                    message: `Bulk email sent successfully. ${emailsSent} emails sent, ${emailsFailed} failed.`
                 };
             }
             catch (error) {

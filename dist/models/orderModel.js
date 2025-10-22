@@ -28,14 +28,29 @@ const orderSchema = new mongoose_1.Schema({
     user: {
         type: mongoose_1.Schema.Types.ObjectId,
         ref: 'users',
-        required: [true, 'Order must belong to a user'],
+        required: false, // Made optional for unauthenticated users
+    },
+    customerInfo: {
+        fullName: {
+            type: String,
+            required: function () { return !this.user; }, // Required only if no user
+        },
+        email: {
+            type: String,
+            required: function () { return !this.user; }, // Required only if no user
+            lowercase: true,
+        },
+        phoneNumber: {
+            type: String,
+            required: function () { return !this.user; }, // Required only if no user
+        },
     },
     items: [
         {
-            product: {
+            menuItem: {
                 type: mongoose_1.Schema.Types.ObjectId,
-                ref: 'Product',
-                required: [true, 'Order item must have a product'],
+                ref: 'Menu',
+                required: [true, 'Order item must have a menu item'],
             },
             quantity: {
                 type: Number,

@@ -129,6 +129,7 @@ exports.loginUser = (0, catchAsync_1.default)((req, res, next) => __awaiter(void
                 _id: user._id,
                 fullName: user.fullName,
                 email: user.email,
+                phoneNumber: user.phoneNumber,
                 role: user.role,
                 emailVerified: user.emailVerified,
                 profilePicture: user.profilePicture,

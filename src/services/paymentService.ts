@@ -77,7 +77,7 @@ export const verifyPayment = async (reference: string) => {
       try {
         // Get the order to find the user
         const order = await Order.findById(payment.order);
-        if (order) {
+        if (order && order.user) {
           await NotificationService.createPaymentNotification(
             order.user,
             payment._id,
@@ -156,7 +156,7 @@ const handleSuccessfulCharge = async (data: any) => {
     try {
       // Get the order to find the user
       const order = await Order.findById(payment.order);
-      if (order) {
+      if (order && order.user) {
         await NotificationService.createPaymentNotification(
           order.user,
           payment._id,
@@ -184,7 +184,7 @@ const handleFailedCharge = async (data: any) => {
     try {
       // Get the order to find the user
       const order = await Order.findById(payment.order);
-      if (order) {
+      if (order && order.user) {
         await NotificationService.createPaymentNotification(
           order.user,
           payment._id,

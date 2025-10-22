@@ -75,7 +75,7 @@ const verifyPayment = (reference) => __awaiter(void 0, void 0, void 0, function*
             try {
                 // Get the order to find the user
                 const order = yield orderModel_1.default.findById(payment.order);
-                if (order) {
+                if (order && order.user) {
                     yield notificationService_1.NotificationService.createPaymentNotification(order.user, payment._id, payment.order, 'completed', payment.amount);
                 }
             }
@@ -146,7 +146,7 @@ const handleSuccessfulCharge = (data) => __awaiter(void 0, void 0, void 0, funct
         try {
             // Get the order to find the user
             const order = yield orderModel_1.default.findById(payment.order);
-            if (order) {
+            if (order && order.user) {
                 yield notificationService_1.NotificationService.createPaymentNotification(order.user, payment._id, payment.order, 'completed', payment.amount);
             }
         }
@@ -166,7 +166,7 @@ const handleFailedCharge = (data) => __awaiter(void 0, void 0, void 0, function*
         try {
             // Get the order to find the user
             const order = yield orderModel_1.default.findById(payment.order);
-            if (order) {
+            if (order && order.user) {
                 yield notificationService_1.NotificationService.createPaymentNotification(order.user, payment._id, payment.order, 'failed', payment.amount);
             }
         }

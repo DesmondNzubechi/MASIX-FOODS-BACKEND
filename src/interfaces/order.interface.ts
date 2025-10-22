@@ -1,7 +1,7 @@
 import { Document, Types } from 'mongoose';
 
 export interface IOrderItem {
-  product: Types.ObjectId;
+  menuItem: Types.ObjectId; // Changed from product to menuItem
   quantity: number;
   price: number;
   name: string;
@@ -10,9 +10,15 @@ export interface IOrderItem {
 
 export interface IOrder extends Document {
   _id: Types.ObjectId;
-  user: Types.ObjectId;
+  user?: Types.ObjectId; // Made optional for unauthenticated users
   items: IOrderItem[];
   totalAmount: number;
+  // Customer information (for unauthenticated users or override)
+  customerInfo?: {
+    fullName: string;
+    email: string;
+    phoneNumber: string;
+  };
   deliveryAddress: {
     street: string;
     city: string;
