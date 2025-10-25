@@ -31,7 +31,7 @@ export const paystackWebhook = catchAsync(async (req: Request, res: Response) =>
     if (!order) return res.status(404).send('Order not found');
     
     // Check if already processed
-    if (payment.status === 'completed' && order.paymentStatus === 'completed') {
+    if (payment.status === 'completed' && order.status === 'confirmed') {
       return res.status(200).send('Already confirmed');
     }
     
@@ -40,8 +40,7 @@ export const paystackWebhook = catchAsync(async (req: Request, res: Response) =>
     payment.paymentProviderReference = event.data.reference;
     await payment.save();
     
-    // Update order status
-    order.paymentStatus = 'completed';
+    // Update order status to confirmed (payment completed)
     order.status = 'confirmed';
     await order.save();
 
@@ -78,8 +77,7 @@ export const paystackWebhook = catchAsync(async (req: Request, res: Response) =>
     payment.status = 'failed';
     await payment.save();
     
-    // Update order status
-    order.paymentStatus = 'failed';
+    // Update order status to cancelled (payment failed)
     order.status = 'cancelled';
     await order.save();
 
@@ -109,7 +107,7 @@ export const verifyPayment = catchAsync(async (req: Request, res: Response) => {
   const { reference } = req.params;
 
   const payment = await Payment.findOne({ paymentReference: reference })
-    .populate('order', 'user totalAmount status paymentStatus');
+    .populate('order', 'user totalAmount status');
 
   if (!payment) {
     return res.status(404).json({

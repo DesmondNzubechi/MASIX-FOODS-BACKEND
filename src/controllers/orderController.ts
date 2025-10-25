@@ -35,6 +35,7 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
   );
   const totalAmount = itemsTotal + (deliveryFee || 0);
   
+  
   // Check if user is authenticated
   const token = req.cookies.jwt;
   let user = null;
@@ -122,7 +123,7 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
     orderType,
     paymentMethod,
     deliveryFee: deliveryFee || 0,
-    status: 'pending',
+    status: 'pending_payment',
     paymentReference: paystackResponse.reference,
   };
 
@@ -148,7 +149,7 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
     amount: totalAmount,
     currency: 'NGN',
     paymentMethod,
-    status: 'pending',
+    status: 'pending_payment',
     paymentReference: paystackResponse.reference,
     paymentProvider: 'paystack',
     paymentProviderReference: paystackResponse.reference,
@@ -184,19 +185,6 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
     }
   }
 
-  // Send order confirmation email
-  try {
-    if (user) {
-      await sendOrderConfirmation(populatedOrder!, user);
-    } else {
-      // For unauthenticated users, send email to customer info
-      await sendOrderConfirmation(populatedOrder!, customerData);
-    }
-  } catch (error) {
-    console.error('Failed to send order confirmation email:', error);
-    // Don't return error, just log it to prevent breaking the order flow
-  } 
- 
   // Notify admin about new order
   try {
     await sendNewOrderNotification(populatedOrder!, process.env.ADMIN_EMAIL || 'admin@example.com');
@@ -204,9 +192,14 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
     console.error('Failed to send admin notification:', error);
   }
 
-  // After order is created and populatedOrder is available, send pending email
+  // Send order pending email (not confirmation - that comes after payment)
   try {
-    await sendOrderPending(populatedOrder!, user!);
+    if (user) {
+      await sendOrderPending(populatedOrder!, user);
+    } else {
+      // For unauthenticated users, send email to customer info
+      await sendOrderPending(populatedOrder!, customerData);
+    }
   } catch (error) {
     console.error('Failed to send order pending email:', error);
   }
@@ -296,50 +289,57 @@ export const updateOrderStatus = catchAsync(async (req: AuthenticatedRequest, re
       new: true,
       runValidators: true,
     }
-  ).populate('user').populate('items.product'); 
+  ).populate('user').populate('items.menuItem'); 
 
   if (!order) {
     throw new AppError('No order found with that ID', 404);
   }
 
-  // Ensure user is populated
-  // let user = order.user;
-  // if (!user || !user.email) {
-  //   user = await User.findById(order.user);
-  // }
-  let user = order.user as any;
-if (!user || typeof user !== 'object' || !('email' in user)) {
-  user = await User.findById(order.user);
-}
+  // Prepare user data for email sending
+  let userData = null;
+  
+  if (order.user) {
+    // Authenticated user
+    let user = order.user as any;
+    if (!user || typeof user !== 'object' || !('email' in user)) {
+      user = await User.findById(order.user);
+    }
+    userData = user;
+  } else if (order.customerInfo) {
+    // Guest user
+    userData = order.customerInfo;
+  }
 
   // Send appropriate email based on status change
-  try {
-    switch (status) {
-      case 'confirmed':
-        await sendOrderConfirmation(order, user);
-        break;
-      case 'preparing':
-        await sendOrderProcessing(order, user);
-        break;
-      case 'ready':
-        if (order.orderType === 'pickup') {
-          await sendOrderReadyForPickup(order, user);
-        } else {
-          await sendOrderReadyForDelivery(order, user);
-        }
-        break;
-      case 'delivered':
-        await sendOrderDelivered(order, user);
-        break;
-      case 'picked_up':
-        await sendOrderPickedUp(order, user);
-        break;
-      case 'cancelled':
-        await sendOrderCancelled(order, user);
-        break;
+  if (userData) {
+    try {
+      switch (status) {
+        case 'confirmed':
+          await sendOrderConfirmation(order, userData);
+          break;
+        case 'preparing':
+          await sendOrderProcessing(order, userData);
+          break;
+        case 'ready':
+          if (order.orderType === 'pickup') {
+            await sendOrderReadyForPickup(order, userData);
+          } else {
+            await sendOrderReadyForDelivery(order, userData);
+          }
+          break;
+        case 'delivered':
+          await sendOrderDelivered(order, userData);
+          break;
+        case 'picked_up':
+          await sendOrderPickedUp(order, userData);
+          break;
+        case 'cancelled':
+          await sendOrderCancelled(order, userData);
+          break;
+      }
+    } catch (error) {
+      console.error('Failed to send status update email:', error);
     }
-  } catch (error) {
-    console.error('Failed to send status update email:', error);
   }
 
   // Create order status update notification (only for authenticated users)
@@ -388,8 +388,8 @@ export const cancelOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
     throw new AppError('No order found with that ID', 404);
   }
 
-  if (order.status !== 'pending') {
-    throw new AppError('Can only cancel pending orders', 400);
+  if (order.status !== 'pending_payment') {
+    throw new AppError('Can only cancel orders with pending payment', 400);
   }
 
   order.status = 'cancelled';
@@ -437,29 +437,11 @@ export const getAllOrders = catchAsync(async (req: AuthenticatedRequest, res: Re
   }); 
 });
 
-// Verify payment
-// export const verifyOrderPayment = catchAsync(async (req: AuthenticatedRequest, res: Response) => {
-//   const { reference } = req.params;
 
-//   //const result = await verifyPayment(reference);
-
-//   if (result.success && result.payment && typeof result.payment.order === 'string') {
-//     const order = await Order.findOne({ _id: result.payment.order });
-//     if (order) {
-//       order.paymentStatus = 'completed';
-//       await order.save();
-//     }
-//   }
-
-//   res.status(200).json({
-//     status: 'success',
-//     data: result,
-//   });
-// });  
 
 export const paystackOrderWebhook = catchAsync(async (req, res, next) => {
   const secret = process.env.PAYSTACK_SECRET_KEY;
-
+ 
   if (!secret) {
     throw new Error('PAYSTACK_SECRET_KEY is not defined in environment variables.');
   }
@@ -477,7 +459,7 @@ export const paystackOrderWebhook = catchAsync(async (req, res, next) => {
 
   if (event.event === 'charge.success') {
     const reference = event.data.reference;
- 
+  
     // Find the payment record
     const theOrder = await Order.findOne({ paymentReference: reference });
     if (!theOrder) return res.status(404).send('Order not found');
@@ -486,22 +468,28 @@ export const paystackOrderWebhook = catchAsync(async (req, res, next) => {
     // const order = await Order.findById(payment.order);
     // if (!order) return res.status(404).send('Order not found');
  
-    if (/*theOrder.status === 'completed' && order.paymentStatus === 'completed' && order.status === 'confirmed'*/ theOrder.status === 'confirmed') {
+    if (theOrder.status === 'confirmed') {
       return res.status(200).send('Order already confirmed');
     }
-
-    // Update payment and order status
-    // payment.status = 'completed';
-    // await payment.save();
  
-    theOrder.paymentStatus = 'completed';
+    // Update order status to confirmed (payment completed)
     theOrder.status = 'confirmed';
     await theOrder.save();
 
-    // Fetch user details for email
-    const user = await User.findById(theOrder.user);
-    if (user) {
-      await sendOrderConfirmation(theOrder, user);
+    // Send confirmation email
+    try {
+      if (theOrder.user) {
+        // Authenticated user
+        const user = await User.findById(theOrder.user);
+        if (user) {
+          await sendOrderConfirmation(theOrder, user);
+        }
+      } else if (theOrder.customerInfo) {
+        // Guest user
+        await sendOrderConfirmation(theOrder, theOrder.customerInfo);
+      }
+    } catch (error) {
+      console.error('Failed to send order confirmation email:', error);
     }
 
     return res.status(200).send('Order confirmed successfully');

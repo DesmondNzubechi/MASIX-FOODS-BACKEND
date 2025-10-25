@@ -29,7 +29,7 @@ export class NotificationService {
   static async createOrderNotification(
     user: string | mongoose.Types.ObjectId,
     order: IOrder,
-    type: 'order_created' | 'order_status_updated' | 'order_cancelled',
+    type: 'order_created' | 'order_status_updated' | 'order_cancelled' | 'payment_status_updated',
     additionalData?: Record<string, any>
   ): Promise<INotification> {
     const notificationData = {

@@ -11,8 +11,7 @@ export const getMonthlySales = async () => {
     {
       $match: {
         createdAt: { $gte: startDate },
-        status: { $ne: 'cancelled' },
-        paymentStatus: 'completed',
+        status: { $in: ['confirmed', 'preparing', 'ready', 'delivered', 'picked_up'] },
       },
     },
     {

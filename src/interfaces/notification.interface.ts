@@ -5,7 +5,7 @@ export interface INotification extends Document {
   user: Types.ObjectId;
   title: string;
   message: string;
-  type: 'order_created' | 'order_status_updated' | 'order_cancelled' | 'payment_completed' | 'payment_failed' | 'shipment_created' | 'delivery_completed' | 'general';
+  type: 'order_created' | 'order_status_updated' | 'order_cancelled' | 'payment_status_updated' | 'payment_completed' | 'payment_failed' | 'shipment_created' | 'delivery_completed' | 'general';
   relatedOrder?: Types.ObjectId;
   relatedPayment?: Types.ObjectId;
   isRead: boolean;

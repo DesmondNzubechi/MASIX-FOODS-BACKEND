@@ -33,8 +33,7 @@ export const getDashboardOverview = catchAsync(async (req: Request, res: Respons
       {
         $match: {
           createdAt: { $gte: startOfDay(today) },
-          status: { $ne: 'cancelled' },
-          paymentStatus: 'completed',
+          status: { $in: ['confirmed', 'preparing', 'ready', 'delivered', 'picked_up'] },
         },
       },
       {
@@ -49,8 +48,7 @@ export const getDashboardOverview = catchAsync(async (req: Request, res: Respons
       {
         $match: {
           createdAt: { $gte: lastWeek },
-          status: { $ne: 'cancelled' },
-          paymentStatus: 'completed',
+          status: { $in: ['confirmed', 'preparing', 'ready', 'delivered', 'picked_up'] },
         },
       },
       {
@@ -64,8 +62,7 @@ export const getDashboardOverview = catchAsync(async (req: Request, res: Respons
     Order.aggregate([
       {
         $match: {
-          status: { $ne: 'cancelled' },
-          paymentStatus: 'completed',
+          status: { $in: ['confirmed', 'preparing', 'ready', 'delivered', 'picked_up'] },
         },
       },
       {

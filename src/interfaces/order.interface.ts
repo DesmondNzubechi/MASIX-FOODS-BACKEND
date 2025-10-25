@@ -29,8 +29,7 @@ export interface IOrder extends Document {
     deliveryInstructions?: string;
   };
   orderType: 'delivery' | 'pickup';
-  status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'picked_up' | 'cancelled';
-  paymentStatus: 'pending' | 'completed' | 'failed';
+  status: 'pending_payment' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'picked_up' | 'cancelled';
   paymentMethod: 'paystack' | 'cash_on_delivery';
   deliveryFee: number;
   estimatedDelivery?: Date;

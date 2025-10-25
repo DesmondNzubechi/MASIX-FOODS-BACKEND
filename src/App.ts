@@ -217,13 +217,8 @@ const swaggerOptions = {
             },
             status: {
               type: 'string',
-              enum: ['pending', 'processing', 'shipped', 'delivered', 'cancelled'],
+              enum: ['pending_payment', 'confirmed', 'preparing', 'ready', 'delivered', 'picked_up', 'cancelled'],
               description: 'Order status',
-            },
-            paymentStatus: {
-              type: 'string',
-              enum: ['pending', 'paid', 'failed'],
-              description: 'Payment status',
             },
             shippingAddress: {
               type: 'object',

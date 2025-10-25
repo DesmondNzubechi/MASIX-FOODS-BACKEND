@@ -248,103 +248,262 @@ export const sendContactFormConfirmation = async (contact: any) => {
   });
 };
 
-// Enhanced order confirmation email with HTML template
+// Enhanced order confirmation email with professional food/restaurant design
 export const sendOrderConfirmation = async (order: any, user: any) => {
-  const subject = 'Order Confirmation - Thank You for Your Purchase!';
+  const subject = '✅ Order #' + order._id.toString().slice(-8).toUpperCase() + ' Confirmed - Payment Successful!';
   
   const itemsList = order.items.map((item: any) => 
-    `<tr>
-      <td style="padding: 10px; border-bottom: 1px solid #eee;">${item.name}</td>
-      <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: center;">${item.quantity}</td>
-      <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">₦${item.price.toLocaleString()}</td>
-      <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">₦${(item.price * item.quantity).toLocaleString()}</td>
+    `<tr style="border-bottom: 1px solid #f0f0f0;">
+      <td style="padding: 15px 10px; vertical-align: top;">
+        <div style="font-weight: 600; color: #2c3e50; margin-bottom: 5px;">${item.name}</div>
+        ${item.specialInstructions ? `<div style="font-size: 12px; color: #7f8c8d; font-style: italic;">Special: ${item.specialInstructions}</div>` : ''}
+      </td>
+      <td style="padding: 15px 10px; text-align: center; vertical-align: top; color: #e74c3c; font-weight: 600;">${item.quantity}</td>
+      <td style="padding: 15px 10px; text-align: right; vertical-align: top; color: #27ae60; font-weight: 600;">₦${item.price.toLocaleString()}</td>
+      <td style="padding: 15px 10px; text-align: right; vertical-align: top; color: #2c3e50; font-weight: 700;">₦${(item.price * item.quantity).toLocaleString()}</td>
     </tr>`
   ).join('');
 
   const html = `
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
-      <meta charset="utf-8">
-      <title>Order Confirmation</title>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Order Confirmation - MasixFoods</title>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { margin: 0; padding: 0; font-family: 'Poppins', Arial, sans-serif; background-color: #f8f9fa; }
+        .email-container { max-width: 650px; margin: 0 auto; background-color: #ffffff; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); padding: 40px 30px; text-align: center; color: white; position: relative; overflow: hidden; }
+        .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>'); }
+        .header-content { position: relative; z-index: 1; }
+        .logo { font-size: 32px; font-weight: 700; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .header-subtitle { font-size: 16px; margin: 10px 0 0 0; opacity: 0.9; font-weight: 300; }
+        .success-icon { font-size: 48px; margin: 20px 0; }
+        .content { padding: 40px 30px; }
+        .greeting { font-size: 20px; margin-bottom: 25px; color: #2c3e50; font-weight: 500; }
+        .order-card { background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%); border-radius: 15px; padding: 25px; margin: 25px 0; border-left: 5px solid #e74c3c; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .order-card h3 { margin: 0 0 20px 0; color: #2c3e50; font-size: 18px; font-weight: 600; }
+        .order-info { display: flex; justify-content: space-between; flex-wrap: wrap; margin-bottom: 15px; }
+        .order-info-item { flex: 1; min-width: 150px; margin: 5px 0; }
+        .order-info-label { font-size: 12px; color: #7f8c8d; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+        .order-info-value { font-size: 16px; color: #2c3e50; font-weight: 600; margin-top: 3px; }
+        .total-amount { font-size: 24px; color: #e74c3c; font-weight: 700; text-align: center; margin: 20px 0; padding: 15px; background: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%); border-radius: 10px; }
+        .items-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .items-table th { background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%); color: white; padding: 15px 10px; text-align: left; font-weight: 600; font-size: 14px; }
+        .items-table td { padding: 15px 10px; }
+        .delivery-card { background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%); border-radius: 15px; padding: 25px; margin: 25px 0; border-left: 5px solid #27ae60; }
+        .delivery-address { font-size: 16px; line-height: 1.6; color: #2c3e50; }
+        .status-badge { display: inline-block; background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; padding: 8px 20px; border-radius: 25px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .next-steps { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; padding: 25px; border-radius: 15px; margin: 25px 0; text-align: center; }
+        .next-steps h3 { margin: 0 0 15px 0; font-size: 20px; }
+        .next-steps p { margin: 10px 0; font-size: 16px; opacity: 0.9; }
+        .footer { background: #2c3e50; color: white; padding: 30px; text-align: center; }
+        .footer h3 { margin: 0 0 15px 0; font-size: 24px; font-weight: 600; }
+        .contact-info { margin: 20px 0; }
+        .contact-info p { margin: 8px 0; font-size: 14px; opacity: 0.8; }
+        .social-links { margin: 20px 0; }
+        .social-links a { color: white; text-decoration: none; margin: 0 10px; font-size: 14px; }
+        .footer-bottom { margin-top: 20px; padding-top: 20px; border-top: 1px solid #34495e; font-size: 12px; opacity: 0.7; }
+        @media (max-width: 600px) {
+          .email-container { margin: 0; box-shadow: none; }
+          .header, .content, .footer { padding: 20px; }
+          .order-info { flex-direction: column; }
+          .items-table { font-size: 14px; }
+          .items-table th, .items-table td { padding: 10px 5px; }
+        }
+      </style>
     </head>
-    <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-      <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
-        <h1 style="color: white; margin: 0; font-size: 28px;">Order Confirmed!</h1>
-        <p style="color: white; margin: 10px 0 0 0; font-size: 16px;">Thank you for your purchase</p>
-      </div>
-      
-      <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-        <p>Dear ${user.fullName},</p>
-        
-        <p>Thank you for your order! We're excited to confirm that your order has been received and is being processed.</p>
-        
-        <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
-          <h3 style="margin: 0 0 15px 0; color: #333;">Order Details</h3>
-          <p><strong>Order ID:</strong> ${order._id}</p>
-          <p><strong>Order Date:</strong> ${new Date(order.createdAt).toLocaleDateString()}</p>
-          <p><strong>Status:</strong> <span style="color: #667eea; font-weight: bold;">${order.status.toUpperCase()}</span></p>
-          <p><strong>Total Amount:</strong> <span style="font-size: 18px; font-weight: bold; color: #667eea;">₦${order.totalAmount.toLocaleString()}</span></p>
+    <body>
+      <div class="email-container">
+        <!-- Header -->
+        <div class="header">
+          <div class="header-content">
+            <div class="success-icon">✅</div>
+            <h1 class="logo">MasixFoods</h1>
+            <p class="header-subtitle">Premium Taste • Maximum Satisfaction</p>
+          </div>
         </div>
         
-        <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h3 style="margin: 0 0 15px 0; color: #333;">Order Items</h3>
-          <table style="width: 100%; border-collapse: collapse;">
-            <thead>
-              <tr style="background: #f5f5f5;">
-                <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Item</th>
-                <th style="padding: 10px; text-align: center; border-bottom: 2px solid #ddd;">Qty</th>
-                <th style="padding: 10px; text-align: right; border-bottom: 2px solid #ddd;">Price</th>
-                <th style="padding: 10px; text-align: right; border-bottom: 2px solid #ddd;">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${itemsList}
-            </tbody>
-            <tfoot>
-              <tr style="background: #f9f9f9; font-weight: bold;">
-                <td colspan="3" style="padding: 15px; text-align: right; border-top: 2px solid #ddd;">Total:</td>
-                <td style="padding: 15px; text-align: right; border-top: 2px solid #ddd;">₦${order.totalAmount.toLocaleString()}</td>
-              </tr>
-            </tfoot>
-          </table>
+        <!-- Main Content -->
+        <div class="content">
+          <div class="greeting">Hello ${user.fullName || user.email}! 👋</div>
+          
+          <p style="font-size: 18px; color: #2c3e50; margin-bottom: 30px; text-align: center;">
+            🎉 <strong>Payment Successful!</strong> Your order has been confirmed and our chefs are already preparing your delicious meal!
+          </p>
+          
+          <!-- Order Summary Card -->
+          <div class="order-card">
+            <h3>📋 Order Summary</h3>
+            <div class="order-info">
+              <div class="order-info-item">
+                <div class="order-info-label">Order Number</div>
+                <div class="order-info-value">#${order._id.toString().slice(-8).toUpperCase()}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Date</div>
+                <div class="order-info-value">${new Date(order.createdAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Time</div>
+                <div class="order-info-value">${new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Type</div>
+                <div class="order-info-value">${order.orderType === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Payment Method</div>
+                <div class="order-info-value">${order.paymentMethod === 'paystack' ? '💳 Card Payment' : '💰 Cash on Delivery'}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Status</div>
+                <div class="order-info-value"><span class="status-badge">${order.status.toUpperCase()}</span></div>
+              </div>
+            </div>
+            <div class="total-amount">Total: ₦${order.totalAmount.toLocaleString()}</div>
+          </div>
+          
+          <!-- Order Items -->
+          <div class="order-card">
+            <h3>🍽️ Your Order Items</h3>
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th style="text-align: left;">Item</th>
+                  <th style="text-align: center;">Qty</th>
+                  <th style="text-align: right;">Unit Price</th>
+                  <th style="text-align: right;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itemsList}
+              </tbody>
+              <tfoot>
+                <tr style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); font-weight: 700; border-top: 2px solid #e74c3c;">
+                  <td colspan="3" style="padding: 20px 15px; text-align: right; font-size: 16px; color: #2c3e50;">Subtotal:</td>
+                  <td style="padding: 20px 15px; text-align: right; font-size: 16px; color: #2c3e50;">₦${(order.totalAmount - (order.deliveryFee || 0)).toLocaleString()}</td>
+                </tr>
+                ${order.deliveryFee > 0 ? `
+                <tr style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                  <td colspan="3" style="padding: 15px; text-align: right; color: #7f8c8d;">Delivery Fee:</td>
+                  <td style="padding: 15px; text-align: right; color: #7f8c8d;">₦${order.deliveryFee.toLocaleString()}</td>
+                </tr>
+                ` : ''}
+                <tr style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white;">
+                  <td colspan="3" style="padding: 20px 15px; text-align: right; font-size: 18px; font-weight: 700;">TOTAL:</td>
+                  <td style="padding: 20px 15px; text-align: right; font-size: 18px; font-weight: 700;">₦${order.totalAmount.toLocaleString()}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          
+          <!-- Delivery Information -->
+          <div class="delivery-card">
+            <h3>📍 ${order.orderType === 'delivery' ? 'Delivery Information' : 'Pickup Information'}</h3>
+            <div class="delivery-address">
+              <strong>${order.orderType === 'delivery' ? 'Delivery Address:' : 'Pickup Location:'}</strong><br>
+              ${order.deliveryAddress.street}<br>
+              ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
+              ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}<br>
+              <strong>Phone:</strong> ${order.deliveryAddress.phoneNumber}
+              ${order.deliveryAddress.deliveryInstructions ? `<br><strong>Special Instructions:</strong> ${order.deliveryAddress.deliveryInstructions}` : ''}
+            </div>
+          </div>
+          
+          <!-- Next Steps -->
+          <div class="next-steps">
+            <h3>What Happens Next?</h3>
+            <p>🔔 We'll send you updates as your order progresses</p>
+            <p>⏰ ${order.orderType === 'delivery' ? 'Estimated delivery time: 30-45 minutes' : 'Your order will be ready for pickup in 15-20 minutes'}</p>
+            <p>📱 You can track your order status in your account dashboard</p>
+          </div>
+          
+          <p style="text-align: center; font-size: 16px; color: #2c3e50; margin: 30px 0;">
+            Thank you for choosing MasixFoods! We're excited to serve you delicious, authentic African cuisine. 🍽️
+          </p>
         </div>
         
-        <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h3 style="margin: 0 0 15px 0; color: #333;">Delivery Address</h3>
-          <p>${order.deliveryAddress.street}<br>
-          ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
-          ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}</p>
+        <!-- Footer -->
+        <div class="footer">
+          <h3>MasixFoods</h3>
+          <p style="font-size: 16px; margin: 10px 0;">Premium Taste • Maximum Satisfaction</p>
+          
+          <div class="contact-info">
+            <p>📧 Email: support@masixfoods.com</p>
+            <p>📞 Phone: +234 (0) 800 123 4567</p>
+            <p>🌐 Website: www.masixfoods.com</p>
+            <p>📍 Address: 123 Food Street, Lagos, Nigeria</p>
+          </div>
+          
+          <div class="social-links">
+            <a href="#">Facebook</a> •
+            <a href="#">Instagram</a> •
+            <a href="#">Twitter</a> •
+            <a href="#">LinkedIn</a>
+          </div>
+          
+          <div class="footer-bottom">
+            <p>© ${new Date().getFullYear()} MasixFoods. All rights reserved.</p>
+            <p>This email was sent to ${user.email}. If you have any questions, please contact our support team.</p>
+          </div>
         </div>
-        
-        <p>We'll notify you when your order is processed and shipped. You can track your order status in your account dashboard.</p>
-        
-        <p>If you have any questions about your order, please don't hesitate to contact our customer support team.</p>
-        
-        <p>Best regards,<br>
-        <strong>MasixFoods Team</strong></p>
       </div>
     </body>
     </html>
   `;
 
   const text = `
-    Dear ${user.fullName},
+    🍽️ ORDER CONFIRMED - MasixFoods
+    ================================
     
-    Thank you for your order! We're excited to confirm that your order has been received and is being processed.
+    Hello ${user.fullName || user.email}!
     
-    Order Details:
-    - Order ID: ${order._id}
-    - Order Date: ${new Date(order.createdAt).toLocaleDateString()}
-    - Status: ${order.status.toUpperCase()}
-    - Total Amount: ₦${order.totalAmount.toLocaleString()}
+    🎉 Payment Successful! Your order has been confirmed and our chefs are already preparing your delicious meal!
     
-    We'll notify you when your order is processed and shipped. You can track your order status in your account dashboard.
+    📋 ORDER SUMMARY
+    Order Number: #${order._id.toString().slice(-8).toUpperCase()}
+    Order Date: ${new Date(order.createdAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+    Order Time: ${new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+    Order Type: ${order.orderType === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}
+    Payment Method: ${order.paymentMethod === 'paystack' ? '💳 Card Payment' : '💰 Cash on Delivery'}
+    Status: ${order.status.toUpperCase()}
     
-    If you have any questions about your order, please don't hesitate to contact our customer support team.
+    🍽️ YOUR ORDER ITEMS
+    ${order.items.map((item: any) => 
+      `${item.quantity}x ${item.name} - ₦${item.price.toLocaleString()} each = ₦${(item.price * item.quantity).toLocaleString()}${item.specialInstructions ? ` (Special: ${item.specialInstructions})` : ''}`
+    ).join('\n')}
     
-    Best regards,
-    MasixFoods Team
+    Subtotal: ₦${(order.totalAmount - (order.deliveryFee || 0)).toLocaleString()}
+    ${order.deliveryFee > 0 ? `Delivery Fee: ₦${order.deliveryFee.toLocaleString()}` : ''}
+    TOTAL: ₦${order.totalAmount.toLocaleString()}
+    
+    📍 ${order.orderType === 'delivery' ? 'DELIVERY INFORMATION' : 'PICKUP INFORMATION'}
+    ${order.orderType === 'delivery' ? 'Delivery Address:' : 'Pickup Location:'}
+    ${order.deliveryAddress.street}
+    ${order.deliveryAddress.city}, ${order.deliveryAddress.state}
+    ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}
+    Phone: ${order.deliveryAddress.phoneNumber}
+    ${order.deliveryAddress.deliveryInstructions ? `Special Instructions: ${order.deliveryAddress.deliveryInstructions}` : ''}
+    
+    WHAT HAPPENS NEXT?
+    🔔 We'll send you updates as your order progresses
+    ⏰ ${order.orderType === 'delivery' ? 'Estimated delivery time: 30-45 minutes' : 'Your order will be ready for pickup in 15-20 minutes'}
+    📱 You can track your order status in your account dashboard
+    
+    Thank you for choosing MasixFoods! We're excited to serve you delicious, authentic African cuisine. 🍽️
+    
+    ---
+    MasixFoods - Premium Taste • Maximum Satisfaction
+    📧 Email: support@masixfoods.com
+    📞 Phone: +234 (0) 800 123 4567
+    🌐 Website: www.masixfoods.com
+    📍 Address: 123 Food Street, Lagos, Nigeria
+    
+    © ${new Date().getFullYear()} MasixFoods. All rights reserved.
+    This email was sent to ${user.email}. If you have any questions, please contact our support team.
   `;
 
   await sendEmail({
@@ -355,66 +514,192 @@ export const sendOrderConfirmation = async (order: any, user: any) => {
   });
 };
 
-// Order processing notification
+// Order processing notification - Restaurant focused
 export const sendOrderProcessing = async (order: any, user: any) => {
-  const subject = 'Your Order is Being Processed';
+  const subject = '👨‍🍳 Your Order is Being Prepared - Our Chefs are Cooking!';
   
+  const itemsList = order.items.map((item: any) => 
+    `<tr style="border-bottom: 1px solid #f0f0f0;">
+      <td style="padding: 12px 8px; vertical-align: top;">
+        <div style="font-weight: 600; color: #2c3e50; margin-bottom: 3px; font-size: 14px;">${item.name}</div>
+        ${item.specialInstructions ? `<div style="font-size: 11px; color: #e74c3c; font-style: italic; background: #fff5f5; padding: 3px 6px; border-radius: 3px; margin-top: 4px;">⚠️ ${item.specialInstructions}</div>` : ''}
+      </td>
+      <td style="padding: 12px 8px; text-align: center; vertical-align: top; color: #e67e22; font-weight: 600; font-size: 14px;">${item.quantity}</td>
+      <td style="padding: 12px 8px; text-align: right; vertical-align: top; color: #27ae60; font-weight: 600; font-size: 14px;">₦${item.price.toLocaleString()}</td>
+    </tr>`
+  ).join('');
+
   const html = `
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
-      <meta charset="utf-8">
-      <title>Order Processing</title>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Order Being Prepared - MasixFoods</title>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { margin: 0; padding: 0; font-family: 'Poppins', Arial, sans-serif; background-color: #f8f9fa; }
+        .email-container { max-width: 600px; margin: 0 auto; background-color: #ffffff; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%); padding: 30px 20px; text-align: center; color: white; }
+        .logo { font-size: 28px; font-weight: 700; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .header-subtitle { font-size: 14px; margin: 8px 0 0 0; opacity: 0.9; font-weight: 300; }
+        .cooking-icon { font-size: 40px; margin: 15px 0; }
+        .content { padding: 30px 20px; }
+        .greeting { font-size: 18px; margin-bottom: 20px; color: #2c3e50; font-weight: 500; }
+        .order-card { background: #fff; border-radius: 12px; padding: 20px; margin: 20px 0; border-left: 4px solid #ff6b35; box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+        .order-card h3 { margin: 0 0 15px 0; color: #2c3e50; font-size: 16px; font-weight: 600; }
+        .order-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        .order-info-item { text-align: center; }
+        .order-info-label { font-size: 11px; color: #7f8c8d; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 5px; }
+        .order-info-value { font-size: 14px; color: #2c3e50; font-weight: 600; }
+        .total-amount { font-size: 20px; color: #ff6b35; font-weight: 700; text-align: center; margin: 15px 0; padding: 12px; background: #fff5f0; border-radius: 8px; }
+        .items-table { width: 100%; border-collapse: collapse; margin: 15px 0; background: white; border-radius: 8px; overflow: hidden; }
+        .items-table th { background: #34495e; color: white; padding: 12px 8px; text-align: left; font-weight: 600; font-size: 12px; }
+        .items-table td { padding: 12px 8px; }
+        .status-badge { display: inline-block; background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%); color: white; padding: 6px 15px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+        .cooking-status { background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%); color: white; padding: 20px; border-radius: 12px; margin: 20px 0; text-align: center; }
+        .cooking-status h3 { margin: 0 0 10px 0; font-size: 18px; }
+        .cooking-status p { margin: 8px 0; font-size: 14px; opacity: 0.9; }
+        .footer { background: #2c3e50; color: white; padding: 25px 20px; text-align: center; }
+        .footer h3 { margin: 0 0 10px 0; font-size: 20px; font-weight: 600; }
+        .contact-info { margin: 15px 0; }
+        .contact-info p { margin: 5px 0; font-size: 12px; opacity: 0.8; }
+        .footer-bottom { margin-top: 15px; padding-top: 15px; border-top: 1px solid #34495e; font-size: 11px; opacity: 0.7; }
+        @media (max-width: 480px) {
+          .email-container { margin: 0; box-shadow: none; }
+          .header, .content, .footer { padding: 15px; }
+          .order-info { grid-template-columns: 1fr 1fr; gap: 10px; }
+          .items-table { font-size: 12px; }
+          .items-table th, .items-table td { padding: 8px 5px; }
+          .total-amount { font-size: 18px; }
+          .cooking-status h3 { font-size: 16px; }
+          .cooking-status p { font-size: 13px; }
+        }
+        @media (max-width: 320px) {
+          .order-info { grid-template-columns: 1fr; }
+          .logo { font-size: 24px; }
+          .greeting { font-size: 16px; }
+        }
+      </style>
     </head>
-    <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-      <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
-        <h1 style="color: white; margin: 0; font-size: 28px;">Order Processing!</h1>
-        <p style="color: white; margin: 10px 0 0 0; font-size: 16px;">We're preparing your order for shipment</p>
-      </div>
-      
-      <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-        <p>Dear ${user.fullName},</p>
-        
-        <p>Great news! Your order is now being processed and prepared for shipment.</p>
-        
-        <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #f093fb;">
-          <h3 style="margin: 0 0 15px 0; color: #333;">Order Update</h3>
-          <p><strong>Order ID:</strong> ${order._id}</p>
-          <p><strong>Status:</strong> <span style="color: #f093fb; font-weight: bold;">PROCESSING</span></p>
-          <p><strong>Total Amount:</strong> ₦${order.totalAmount.toLocaleString()}</p>
+    <body>
+      <div class="email-container">
+        <!-- Header -->
+        <div class="header">
+          <div class="cooking-icon">👨‍🍳</div>
+          <h1 class="logo">MasixFoods</h1>
+          <p class="header-subtitle">Premium Taste • Maximum Satisfaction</p>
         </div>
         
-        <p>Our team is carefully packaging your items to ensure they arrive in perfect condition. You'll receive another notification once your order ships with tracking information.</p>
+        <!-- Main Content -->
+        <div class="content">
+          <div class="greeting">Hello ${user.fullName || user.email}! 👋</div>
+          
+          <p style="font-size: 16px; color: #2c3e50; margin-bottom: 25px; text-align: center;">
+            🔥 <strong>Great news!</strong> Our talented chefs are now preparing your delicious meal!
+          </p>
+          
+          <!-- Order Summary Card -->
+          <div class="order-card">
+            <h3>📋 Order #${order._id.toString().slice(-8).toUpperCase()}</h3>
+            <div class="order-info">
+              <div class="order-info-item">
+                <div class="order-info-label">Order Type</div>
+                <div class="order-info-value">${order.orderType === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Status</div>
+                <div class="order-info-value"><span class="status-badge">PREPARING</span></div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Time</div>
+                <div class="order-info-value">${new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>
+              </div>
+            </div>
+            <div class="total-amount">Total: ₦${order.totalAmount.toLocaleString()}</div>
+          </div>
+          
+          <!-- Order Items -->
+          <div class="order-card">
+            <h3>🍽️ Your Order Items</h3>
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th style="text-align: left;">Dish</th>
+                  <th style="text-align: center;">Qty</th>
+                  <th style="text-align: right;">Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itemsList}
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Cooking Status -->
+          <div class="cooking-status">
+            <h3>👨‍🍳 Our Chefs are Working Hard!</h3>
+            <p>Your delicious African cuisine is being prepared with fresh ingredients</p>
+            <p>⏰ <strong>Estimated time: 15-25 minutes</strong></p>
+            <p>We'll notify you when ready!</p>
+          </div>
+          
+          <p style="text-align: center; font-size: 14px; color: #2c3e50; margin: 25px 0;">
+            Thank you for choosing MasixFoods! 🍽️
+          </p>
+        </div>
         
-        <p>Estimated processing time: 1-2 business days</p>
-        
-        <p>Thank you for your patience!</p>
-        
-        <p>Best regards,<br>
-        <strong>MasixFoods Team</strong></p>
+        <!-- Footer -->
+        <div class="footer">
+          <h3>MasixFoods</h3>
+          <p style="font-size: 14px; margin: 8px 0;">Premium Taste • Maximum Satisfaction</p>
+          
+          <div class="contact-info">
+            <p>📧 support@masixfoods.com</p>
+            <p>📞 +234 (0) 800 123 4567</p>
+            <p>🌐 www.masixfoods.com</p>
+          </div>
+          
+          <div class="footer-bottom">
+            <p>© ${new Date().getFullYear()} MasixFoods. All rights reserved.</p>
+            <p>This email was sent to ${user.email}</p>
+          </div>
+        </div>
       </div>
     </body>
     </html>
   `;
 
   const text = `
-    Dear ${user.fullName},
+    👨‍🍳 ORDER BEING PREPARED - MasixFoods
+    =====================================
     
-    Great news! Your order is now being processed and prepared for shipment.
+    Hello ${user.fullName || user.email}!
     
-    Order Update:
-    - Order ID: ${order._id}
-    - Status: PROCESSING
-    - Total Amount: ₦${order.totalAmount.toLocaleString()}
+    🔥 Great news! Our talented chefs are now preparing your delicious meal!
     
-    Our team is carefully packaging your items to ensure they arrive in perfect condition. You'll receive another notification once your order ships with tracking information.
+    📋 ORDER #${order._id.toString().slice(-8).toUpperCase()}
+    Order Type: ${order.orderType === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}
+    Status: PREPARING
+    Order Time: ${new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+    Total: ₦${order.totalAmount.toLocaleString()}
     
-    Estimated processing time: 1-2 business days
+    🍽️ YOUR ORDER ITEMS
+    ${order.items.map((item: any) => 
+      `${item.quantity}x ${item.name} - ₦${item.price.toLocaleString()}${item.specialInstructions ? ` (Special: ${item.specialInstructions})` : ''}`
+    ).join('\n')}
     
-    Thank you for your patience!
+    👨‍🍳 OUR CHEFS ARE WORKING HARD!
+    Your delicious African cuisine is being prepared with fresh ingredients
+    ⏰ Estimated time: 15-25 minutes
+    We'll notify you when ready!
     
-    Best regards,
-    MasixFoods Team
+    Thank you for choosing MasixFoods! 🍽️
+    
+    ---
+    MasixFoods - Premium Taste • Maximum Satisfaction
+    📧 support@masixfoods.com | 📞 +234 (0) 800 123 4567
+    © ${new Date().getFullYear()} MasixFoods. All rights reserved.
   `;
 
   await sendEmail({
@@ -425,76 +710,257 @@ export const sendOrderProcessing = async (order: any, user: any) => {
   });
 };
 
-// Order shipped notification
+// Order ready notification - Restaurant focused
 export const sendOrderShipped = async (order: any, user: any) => {
-  const subject = 'Your Order Has Been Shipped!';
+  const subject = '🚚 Order #' + order._id.toString().slice(-8).toUpperCase() + ' Ready - ' + (order.orderType === 'delivery' ? 'Out for Delivery!' : 'Ready for Pickup!');
   
+  const itemsList = order.items.map((item: any) => 
+    `<tr style="border-bottom: 1px solid #f0f0f0;">
+      <td style="padding: 12px 10px; vertical-align: top;">
+        <div style="font-weight: 600; color: #2c3e50; margin-bottom: 3px;">${item.name}</div>
+        ${item.specialInstructions ? `<div style="font-size: 11px; color: #e74c3c; font-style: italic; background: #fff5f5; padding: 4px 8px; border-radius: 4px; margin-top: 5px;">⚠️ Special: ${item.specialInstructions}</div>` : ''}
+      </td>
+      <td style="padding: 12px 10px; text-align: center; vertical-align: top; color: #e67e22; font-weight: 600;">${item.quantity}</td>
+      <td style="padding: 12px 10px; text-align: right; vertical-align: top; color: #27ae60; font-weight: 600;">₦${item.price.toLocaleString()}</td>
+      <td style="padding: 12px 10px; text-align: right; vertical-align: top; color: #2c3e50; font-weight: 700;">₦${(item.price * item.quantity).toLocaleString()}</td>
+    </tr>`
+  ).join('');
+
   const html = `
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
-      <meta charset="utf-8">
-      <title>Order Shipped</title>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Order Ready - MasixFoods</title>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { margin: 0; padding: 0; font-family: 'Poppins', Arial, sans-serif; background-color: #f8f9fa; }
+        .email-container { max-width: 650px; margin: 0 auto; background-color: #ffffff; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); padding: 40px 30px; text-align: center; color: white; position: relative; overflow: hidden; }
+        .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>'); }
+        .header-content { position: relative; z-index: 1; }
+        .logo { font-size: 32px; font-weight: 700; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .header-subtitle { font-size: 16px; margin: 10px 0 0 0; opacity: 0.9; font-weight: 300; }
+        .ready-icon { font-size: 48px; margin: 20px 0; }
+        .content { padding: 40px 30px; }
+        .greeting { font-size: 20px; margin-bottom: 25px; color: #2c3e50; font-weight: 500; }
+        .order-card { background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%); border-radius: 15px; padding: 25px; margin: 25px 0; border-left: 5px solid #27ae60; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .order-card h3 { margin: 0 0 20px 0; color: #2c3e50; font-size: 18px; font-weight: 600; }
+        .order-info { display: flex; justify-content: space-between; flex-wrap: wrap; margin-bottom: 15px; }
+        .order-info-item { flex: 1; min-width: 150px; margin: 5px 0; }
+        .order-info-label { font-size: 12px; color: #7f8c8d; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+        .order-info-value { font-size: 16px; color: #2c3e50; font-weight: 600; margin-top: 3px; }
+        .total-amount { font-size: 24px; color: #27ae60; font-weight: 700; text-align: center; margin: 20px 0; padding: 15px; background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%); border-radius: 10px; }
+        .items-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .items-table th { background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%); color: white; padding: 15px 10px; text-align: left; font-weight: 600; font-size: 14px; }
+        .items-table td { padding: 15px 10px; }
+        .delivery-card { background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%); border-radius: 15px; padding: 25px; margin: 25px 0; border-left: 5px solid #2196f3; }
+        .delivery-address { font-size: 16px; line-height: 1.6; color: #2c3e50; }
+        .status-badge { display: inline-block; background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; padding: 8px 20px; border-radius: 25px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .ready-status { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; padding: 25px; border-radius: 15px; margin: 25px 0; text-align: center; }
+        .ready-status h3 { margin: 0 0 15px 0; font-size: 20px; }
+        .ready-status p { margin: 10px 0; font-size: 16px; opacity: 0.9; }
+        .footer { background: #2c3e50; color: white; padding: 30px; text-align: center; }
+        .footer h3 { margin: 0 0 15px 0; font-size: 24px; font-weight: 600; }
+        .contact-info { margin: 20px 0; }
+        .contact-info p { margin: 8px 0; font-size: 14px; opacity: 0.8; }
+        .social-links { margin: 20px 0; }
+        .social-links a { color: white; text-decoration: none; margin: 0 10px; font-size: 14px; }
+        .footer-bottom { margin-top: 20px; padding-top: 20px; border-top: 1px solid #34495e; font-size: 12px; opacity: 0.7; }
+        @media (max-width: 600px) {
+          .email-container { margin: 0; box-shadow: none; }
+          .header, .content, .footer { padding: 20px; }
+          .order-info { flex-direction: column; }
+          .items-table { font-size: 14px; }
+          .items-table th, .items-table td { padding: 10px 5px; }
+        }
+      </style>
     </head>
-    <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-      <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
-        <h1 style="color: white; margin: 0; font-size: 28px;">Order Shipped!</h1>
-        <p style="color: white; margin: 10px 0 0 0; font-size: 16px;">Your package is on its way</p>
-      </div>
-      
-      <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-        <p>Dear ${user.fullName},</p>
-        
-        <p>Exciting news! Your order is ready and ${order.orderType === 'delivery' ? 'on its way to you' : 'ready for pickup'}!</p>
-        
-        <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4facfe;">
-          <h3 style="margin: 0 0 15px 0; color: #333;">Order Details</h3>
-          <p><strong>Order ID:</strong> ${order._id}</p>
-          <p><strong>Status:</strong> <span style="color: #4facfe; font-weight: bold;">READY FOR ${order.orderType === 'delivery' ? 'DELIVERY' : 'PICKUP'}</span></p>
-          <p><strong>Order Type:</strong> ${order.orderType}</p>
-          <p><strong>Estimated ${order.orderType === 'delivery' ? 'Delivery' : 'Pickup'}:</strong> ${order.orderType === 'delivery' ? (order.estimatedDelivery ? new Date(order.estimatedDelivery).toLocaleDateString() : 'TBD') : (order.estimatedPickup ? new Date(order.estimatedPickup).toLocaleDateString() : 'TBD')}</p>
+    <body>
+      <div class="email-container">
+        <!-- Header -->
+        <div class="header">
+          <div class="header-content">
+            <div class="ready-icon">${order.orderType === 'delivery' ? '🚚' : '🏪'}</div>
+            <h1 class="logo">MasixFoods</h1>
+            <p class="header-subtitle">Premium Taste • Maximum Satisfaction</p>
+          </div>
         </div>
         
-        <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h3 style="margin: 0 0 15px 0; color: #333;">Delivery Address</h3>
-          <p>${order.deliveryAddress.street}<br>
-          ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
-          ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}</p>
+        <!-- Main Content -->
+        <div class="content">
+          <div class="greeting">Hello ${user.fullName || user.email}! 👋</div>
+          
+          <p style="font-size: 18px; color: #2c3e50; margin-bottom: 30px; text-align: center;">
+            🎉 <strong>Great news!</strong> Your delicious meal is ready and ${order.orderType === 'delivery' ? 'on its way to you' : 'ready for pickup'}!
+          </p>
+          
+          <!-- Order Summary Card -->
+          <div class="order-card">
+            <h3>📋 Order Summary</h3>
+            <div class="order-info">
+              <div class="order-info-item">
+                <div class="order-info-label">Order Number</div>
+                <div class="order-info-value">#${order._id.toString().slice(-8).toUpperCase()}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Date</div>
+                <div class="order-info-value">${new Date(order.createdAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Time</div>
+                <div class="order-info-value">${new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Type</div>
+                <div class="order-info-value">${order.orderType === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Status</div>
+                <div class="order-info-value"><span class="status-badge">READY</span></div>
+              </div>
+            </div>
+            <div class="total-amount">Total: ₦${order.totalAmount.toLocaleString()}</div>
+          </div>
+          
+          <!-- Order Items -->
+          <div class="order-card">
+            <h3>🍽️ Your Order Items</h3>
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th style="text-align: left;">Dish</th>
+                  <th style="text-align: center;">Qty</th>
+                  <th style="text-align: right;">Price</th>
+                  <th style="text-align: right;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itemsList}
+              </tbody>
+              <tfoot>
+                <tr style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); font-weight: 700; border-top: 2px solid #27ae60;">
+                  <td colspan="3" style="padding: 20px 15px; text-align: right; font-size: 16px; color: #2c3e50;">Subtotal:</td>
+                  <td style="padding: 20px 15px; text-align: right; font-size: 16px; color: #2c3e50;">₦${(order.totalAmount - (order.deliveryFee || 0)).toLocaleString()}</td>
+                </tr>
+                ${order.deliveryFee > 0 ? `
+                <tr style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                  <td colspan="3" style="padding: 15px; text-align: right; color: #7f8c8d;">Delivery Fee:</td>
+                  <td style="padding: 15px; text-align: right; color: #7f8c8d;">₦${order.deliveryFee.toLocaleString()}</td>
+                </tr>
+                ` : ''}
+                <tr style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white;">
+                  <td colspan="3" style="padding: 20px 15px; text-align: right; font-size: 18px; font-weight: 700;">TOTAL:</td>
+                  <td style="padding: 20px 15px; text-align: right; font-size: 18px; font-weight: 700;">₦${order.totalAmount.toLocaleString()}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          
+          <!-- Delivery Information -->
+          <div class="delivery-card">
+            <h3>📍 ${order.orderType === 'delivery' ? 'Delivery Information' : 'Pickup Information'}</h3>
+            <div class="delivery-address">
+              <strong>${order.orderType === 'delivery' ? 'Delivery Address:' : 'Pickup Location:'}</strong><br>
+              ${order.deliveryAddress.street}<br>
+              ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
+              ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}<br>
+              <strong>Phone:</strong> ${order.deliveryAddress.phoneNumber}
+              ${order.deliveryAddress.deliveryInstructions ? `<br><strong>Special Instructions:</strong> ${order.deliveryAddress.deliveryInstructions}` : ''}
+            </div>
+          </div>
+          
+          <!-- Ready Status -->
+          <div class="ready-status">
+            <h3>${order.orderType === 'delivery' ? '🚚 Your Order is Out for Delivery!' : '🏪 Your Order is Ready for Pickup!'}</h3>
+            <p>${order.orderType === 'delivery' ? 'Our delivery driver is on their way with your delicious meal!' : 'Please come to our restaurant to collect your order.'}</p>
+            <p>⏰ <strong>${order.orderType === 'delivery' ? 'Estimated delivery time: 15-30 minutes' : 'Please collect within 30 minutes for best taste'}</strong></p>
+            <p>${order.orderType === 'delivery' ? 'We\'ll notify you when your order is delivered!' : 'Bring a valid ID for verification.'}</p>
+          </div>
+          
+          <p style="text-align: center; font-size: 16px; color: #2c3e50; margin: 30px 0;">
+            Thank you for choosing MasixFoods! We hope you enjoy your delicious African cuisine! 🍽️
+          </p>
         </div>
         
-        <p>${order.orderType === 'delivery' ? 'We\'ll notify you when your order is delivered.' : 'Please come to our restaurant to collect your order.'}</p>
-        
-        <p>Thank you for choosing MasixFoods!</p>
-        
-        <p>Best regards,<br>
-        <strong>MasixFoods Team</strong></p>
+        <!-- Footer -->
+        <div class="footer">
+          <h3>MasixFoods</h3>
+          <p style="font-size: 16px; margin: 10px 0;">Premium Taste • Maximum Satisfaction</p>
+          
+          <div class="contact-info">
+            <p>📧 Email: support@masixfoods.com</p>
+            <p>📞 Phone: +234 (0) 800 123 4567</p>
+            <p>🌐 Website: www.masixfoods.com</p>
+            <p>📍 Address: 123 Food Street, Lagos, Nigeria</p>
+          </div>
+          
+          <div class="social-links">
+            <a href="#">Facebook</a> •
+            <a href="#">Instagram</a> •
+            <a href="#">Twitter</a> •
+            <a href="#">LinkedIn</a>
+          </div>
+          
+          <div class="footer-bottom">
+            <p>© ${new Date().getFullYear()} MasixFoods. All rights reserved.</p>
+            <p>This email was sent to ${user.email}. If you have any questions, please contact our support team.</p>
+          </div>
+        </div>
       </div>
     </body>
     </html>
   `;
 
   const text = `
-    Dear ${user.fullName},
+    🍽️ ORDER READY - MasixFoods
+    ===========================
     
-    Exciting news! Your order is ready and ${order.orderType === 'delivery' ? 'on its way to you' : 'ready for pickup'}!
+    Hello ${user.fullName || user.email}!
     
-    Order Details:
-    - Order ID: ${order._id}
-    - Status: READY FOR ${order.orderType === 'delivery' ? 'DELIVERY' : 'PICKUP'}
-    - Order Type: ${order.orderType}
-    - Estimated ${order.orderType === 'delivery' ? 'Delivery' : 'Pickup'}: ${order.orderType === 'delivery' ? (order.estimatedDelivery ? new Date(order.estimatedDelivery).toLocaleDateString() : 'TBD') : (order.estimatedPickup ? new Date(order.estimatedPickup).toLocaleDateString() : 'TBD')}
+    🎉 Great news! Your delicious meal is ready and ${order.orderType === 'delivery' ? 'on its way to you' : 'ready for pickup'}!
     
-    Delivery Address:
+    📋 ORDER SUMMARY
+    Order Number: #${order._id.toString().slice(-8).toUpperCase()}
+    Order Date: ${new Date(order.createdAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+    Order Time: ${new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+    Order Type: ${order.orderType === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}
+    Status: READY
+    
+    🍽️ YOUR ORDER ITEMS
+    ${order.items.map((item: any) => 
+      `${item.quantity}x ${item.name} - ₦${item.price.toLocaleString()} each = ₦${(item.price * item.quantity).toLocaleString()}${item.specialInstructions ? ` (Special: ${item.specialInstructions})` : ''}`
+    ).join('\n')}
+    
+    Subtotal: ₦${(order.totalAmount - (order.deliveryFee || 0)).toLocaleString()}
+    ${order.deliveryFee > 0 ? `Delivery Fee: ₦${order.deliveryFee.toLocaleString()}` : ''}
+    TOTAL: ₦${order.totalAmount.toLocaleString()}
+    
+    📍 ${order.orderType === 'delivery' ? 'DELIVERY INFORMATION' : 'PICKUP INFORMATION'}
+    ${order.orderType === 'delivery' ? 'Delivery Address:' : 'Pickup Location:'}
     ${order.deliveryAddress.street}
     ${order.deliveryAddress.city}, ${order.deliveryAddress.state}
     ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}
+    Phone: ${order.deliveryAddress.phoneNumber}
+    ${order.deliveryAddress.deliveryInstructions ? `Special Instructions: ${order.deliveryAddress.deliveryInstructions}` : ''}
     
-    ${order.orderType === 'delivery' ? 'We\'ll notify you when your order is delivered.' : 'Please come to our restaurant to collect your order.'}
+    ${order.orderType === 'delivery' ? '🚚 YOUR ORDER IS OUT FOR DELIVERY!' : '🏪 YOUR ORDER IS READY FOR PICKUP!'}
+    ${order.orderType === 'delivery' ? 'Our delivery driver is on their way with your delicious meal!' : 'Please come to our restaurant to collect your order.'}
+    ⏰ ${order.orderType === 'delivery' ? 'Estimated delivery time: 15-30 minutes' : 'Please collect within 30 minutes for best taste'}
+    ${order.orderType === 'delivery' ? 'We\'ll notify you when your order is delivered!' : 'Bring a valid ID for verification.'}
     
-    Thank you for choosing MasixFoods!
+    Thank you for choosing MasixFoods! We hope you enjoy your delicious African cuisine! 🍽️
     
-    Best regards,
-    MasixFoods Team
+    ---
+    MasixFoods - Premium Taste • Maximum Satisfaction
+    📧 Email: support@masixfoods.com
+    📞 Phone: +234 (0) 800 123 4567
+    🌐 Website: www.masixfoods.com
+    📍 Address: 123 Food Street, Lagos, Nigeria
+    
+    © ${new Date().getFullYear()} MasixFoods. All rights reserved.
+    This email was sent to ${user.email}. If you have any questions, please contact our support team.
   `;
 
   await sendEmail({
@@ -505,76 +971,275 @@ export const sendOrderShipped = async (order: any, user: any) => {
   });
 };
 
-// Order delivered notification
+// Order delivered notification - Restaurant focused
 export const sendOrderDelivered = async (order: any, user: any) => {
-  const subject = 'Your Order Has Been Delivered!';
+  const subject = '🎉 Order #' + order._id.toString().slice(-8).toUpperCase() + ' Delivered - Enjoy Your Meal!';
   
+  const itemsList = order.items.map((item: any) => 
+    `<tr style="border-bottom: 1px solid #f0f0f0;">
+      <td style="padding: 12px 10px; vertical-align: top;">
+        <div style="font-weight: 600; color: #2c3e50; margin-bottom: 3px;">${item.name}</div>
+        ${item.specialInstructions ? `<div style="font-size: 11px; color: #e74c3c; font-style: italic; background: #fff5f5; padding: 4px 8px; border-radius: 4px; margin-top: 5px;">⚠️ Special: ${item.specialInstructions}</div>` : ''}
+      </td>
+      <td style="padding: 12px 10px; text-align: center; vertical-align: top; color: #e67e22; font-weight: 600;">${item.quantity}</td>
+      <td style="padding: 12px 10px; text-align: right; vertical-align: top; color: #27ae60; font-weight: 600;">₦${item.price.toLocaleString()}</td>
+      <td style="padding: 12px 10px; text-align: right; vertical-align: top; color: #2c3e50; font-weight: 700;">₦${(item.price * item.quantity).toLocaleString()}</td>
+    </tr>`
+  ).join('');
+
   const html = `
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
-      <meta charset="utf-8">
-      <title>Order Delivered</title>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Order Delivered - MasixFoods</title>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { margin: 0; padding: 0; font-family: 'Poppins', Arial, sans-serif; background-color: #f8f9fa; }
+        .email-container { max-width: 650px; margin: 0 auto; background-color: #ffffff; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); padding: 40px 30px; text-align: center; color: white; position: relative; overflow: hidden; }
+        .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>'); }
+        .header-content { position: relative; z-index: 1; }
+        .logo { font-size: 32px; font-weight: 700; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .header-subtitle { font-size: 16px; margin: 10px 0 0 0; opacity: 0.9; font-weight: 300; }
+        .delivered-icon { font-size: 48px; margin: 20px 0; }
+        .content { padding: 40px 30px; }
+        .greeting { font-size: 20px; margin-bottom: 25px; color: #2c3e50; font-weight: 500; }
+        .order-card { background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%); border-radius: 15px; padding: 25px; margin: 25px 0; border-left: 5px solid #27ae60; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .order-card h3 { margin: 0 0 20px 0; color: #2c3e50; font-size: 18px; font-weight: 600; }
+        .order-info { display: flex; justify-content: space-between; flex-wrap: wrap; margin-bottom: 15px; }
+        .order-info-item { flex: 1; min-width: 150px; margin: 5px 0; }
+        .order-info-label { font-size: 12px; color: #7f8c8d; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+        .order-info-value { font-size: 16px; color: #2c3e50; font-weight: 600; margin-top: 3px; }
+        .total-amount { font-size: 24px; color: #27ae60; font-weight: 700; text-align: center; margin: 20px 0; padding: 15px; background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%); border-radius: 10px; }
+        .items-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .items-table th { background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%); color: white; padding: 15px 10px; text-align: left; font-weight: 600; font-size: 14px; }
+        .items-table td { padding: 15px 10px; }
+        .delivery-card { background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%); border-radius: 15px; padding: 25px; margin: 25px 0; border-left: 5px solid #2196f3; }
+        .delivery-address { font-size: 16px; line-height: 1.6; color: #2c3e50; }
+        .status-badge { display: inline-block; background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; padding: 8px 20px; border-radius: 25px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .delivered-status { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; padding: 25px; border-radius: 15px; margin: 25px 0; text-align: center; }
+        .delivered-status h3 { margin: 0 0 15px 0; font-size: 20px; }
+        .delivered-status p { margin: 10px 0; font-size: 16px; opacity: 0.9; }
+        .rating-section { background: linear-gradient(135deg, #fff5f0 0%, #ffe8d6 100%); border-radius: 15px; padding: 25px; margin: 25px 0; text-align: center; border: 2px solid #ff6b35; }
+        .rating-section h3 { margin: 0 0 15px 0; color: #2c3e50; font-size: 18px; }
+        .rating-stars { font-size: 24px; margin: 15px 0; }
+        .rating-stars span { color: #ffd700; margin: 0 2px; cursor: pointer; }
+        .footer { background: #2c3e50; color: white; padding: 30px; text-align: center; }
+        .footer h3 { margin: 0 0 15px 0; font-size: 24px; font-weight: 600; }
+        .contact-info { margin: 20px 0; }
+        .contact-info p { margin: 8px 0; font-size: 14px; opacity: 0.8; }
+        .social-links { margin: 20px 0; }
+        .social-links a { color: white; text-decoration: none; margin: 0 10px; font-size: 14px; }
+        .footer-bottom { margin-top: 20px; padding-top: 20px; border-top: 1px solid #34495e; font-size: 12px; opacity: 0.7; }
+        @media (max-width: 600px) {
+          .email-container { margin: 0; box-shadow: none; }
+          .header, .content, .footer { padding: 20px; }
+          .order-info { flex-direction: column; }
+          .items-table { font-size: 14px; }
+          .items-table th, .items-table td { padding: 10px 5px; }
+        }
+      </style>
     </head>
-    <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-      <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
-        <h1 style="color: white; margin: 0; font-size: 28px;">Order Delivered!</h1>
-        <p style="color: white; margin: 10px 0 0 0; font-size: 16px;">Your package has arrived</p>
-      </div>
-      
-      <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-        <p>Dear ${user.fullName},</p>
-        
-        <p>Great news! Your order has been successfully delivered to your address.</p>
-        
-        <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #43e97b;">
-          <h3 style="margin: 0 0 15px 0; color: #333;">Delivery Confirmation</h3>
-          <p><strong>Order ID:</strong> ${order._id}</p>
-          <p><strong>Status:</strong> <span style="color: #43e97b; font-weight: bold;">DELIVERED</span></p>
-          <p><strong>Delivery Date:</strong> ${new Date().toLocaleDateString()}</p>
-          <p><strong>Total Amount:</strong> ₦${order.totalAmount.toLocaleString()}</p>
+    <body>
+      <div class="email-container">
+        <!-- Header -->
+        <div class="header">
+          <div class="header-content">
+            <div class="delivered-icon">🎉</div>
+            <h1 class="logo">MasixFoods</h1>
+            <p class="header-subtitle">Premium Taste • Maximum Satisfaction</p>
+          </div>
         </div>
         
-        <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <h3 style="margin: 0 0 15px 0; color: #333;">Delivered To</h3>
-          <p>${order.deliveryAddress.street}<br>
-          ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
-          ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}</p>
+        <!-- Main Content -->
+        <div class="content">
+          <div class="greeting">Hello ${user.fullName || user.email}! 👋</div>
+          
+          <p style="font-size: 18px; color: #2c3e50; margin-bottom: 30px; text-align: center;">
+            🎉 <strong>Excellent news!</strong> Your delicious meal has been successfully delivered and is ready to enjoy!
+          </p>
+          
+          <!-- Order Summary Card -->
+          <div class="order-card">
+            <h3>📋 Order Summary</h3>
+            <div class="order-info">
+              <div class="order-info-item">
+                <div class="order-info-label">Order Number</div>
+                <div class="order-info-value">#${order._id.toString().slice(-8).toUpperCase()}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Date</div>
+                <div class="order-info-value">${new Date(order.createdAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Time</div>
+                <div class="order-info-value">${new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Type</div>
+                <div class="order-info-value">${order.orderType === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Status</div>
+                <div class="order-info-value"><span class="status-badge">DELIVERED</span></div>
+              </div>
+            </div>
+            <div class="total-amount">Total: ₦${order.totalAmount.toLocaleString()}</div>
+          </div>
+          
+          <!-- Order Items -->
+          <div class="order-card">
+            <h3>🍽️ Your Delivered Items</h3>
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th style="text-align: left;">Dish</th>
+                  <th style="text-align: center;">Qty</th>
+                  <th style="text-align: right;">Price</th>
+                  <th style="text-align: right;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itemsList}
+              </tbody>
+              <tfoot>
+                <tr style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); font-weight: 700; border-top: 2px solid #27ae60;">
+                  <td colspan="3" style="padding: 20px 15px; text-align: right; font-size: 16px; color: #2c3e50;">Subtotal:</td>
+                  <td style="padding: 20px 15px; text-align: right; font-size: 16px; color: #2c3e50;">₦${(order.totalAmount - (order.deliveryFee || 0)).toLocaleString()}</td>
+                </tr>
+                ${order.deliveryFee > 0 ? `
+                <tr style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                  <td colspan="3" style="padding: 15px; text-align: right; color: #7f8c8d;">Delivery Fee:</td>
+                  <td style="padding: 15px; text-align: right; color: #7f8c8d;">₦${order.deliveryFee.toLocaleString()}</td>
+                </tr>
+                ` : ''}
+                <tr style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white;">
+                  <td colspan="3" style="padding: 20px 15px; text-align: right; font-size: 18px; font-weight: 700;">TOTAL:</td>
+                  <td style="padding: 20px 15px; text-align: right; font-size: 18px; font-weight: 700;">₦${order.totalAmount.toLocaleString()}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          
+          <!-- Delivery Information -->
+          <div class="delivery-card">
+            <h3>📍 Delivery Information</h3>
+            <div class="delivery-address">
+              <strong>Delivered to:</strong><br>
+              ${order.deliveryAddress.street}<br>
+              ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
+              ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}<br>
+              <strong>Phone:</strong> ${order.deliveryAddress.phoneNumber}
+              ${order.deliveryAddress.deliveryInstructions ? `<br><strong>Special Instructions:</strong> ${order.deliveryAddress.deliveryInstructions}` : ''}
+            </div>
+          </div>
+          
+          <!-- Delivered Status -->
+          <div class="delivered-status">
+            <h3>🎉 Your Order Has Been Delivered!</h3>
+            <p>Your delicious African cuisine has been successfully delivered to your doorstep!</p>
+            <p>⏰ <strong>Delivered on: ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} at ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</strong></p>
+            <p>We hope you enjoy every bite of your authentic African meal! 🍽️</p>
+          </div>
+          
+          <!-- Rating Section -->
+          <div class="rating-section">
+            <h3>⭐ How was your experience?</h3>
+            <p style="color: #2c3e50; margin-bottom: 15px;">We'd love to hear about your dining experience!</p>
+            <div class="rating-stars">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+            </div>
+            <p style="color: #7f8c8d; font-size: 14px; margin-top: 10px;">Rate your order and help us improve our service</p>
+          </div>
+          
+          <p style="text-align: center; font-size: 16px; color: #2c3e50; margin: 30px 0;">
+            Thank you for choosing MasixFoods! We hope you enjoyed your delicious African cuisine! 🍽️
+          </p>
         </div>
         
-        <p>We hope you love your purchase! If you have any questions or need assistance, please don't hesitate to contact our customer support team.</p>
-        
-        <p>Thank you for choosing MasixFoods!</p>
-        
-        <p>Best regards,<br>
-        <strong>MasixFoods Team</strong></p>
+        <!-- Footer -->
+        <div class="footer">
+          <h3>MasixFoods</h3>
+          <p style="font-size: 16px; margin: 10px 0;">Premium Taste • Maximum Satisfaction</p>
+          
+          <div class="contact-info">
+            <p>📧 Email: support@masixfoods.com</p>
+            <p>📞 Phone: +234 (0) 800 123 4567</p>
+            <p>🌐 Website: www.masixfoods.com</p>
+            <p>📍 Address: 123 Food Street, Lagos, Nigeria</p>
+          </div>
+          
+          <div class="social-links">
+            <a href="#">Facebook</a> •
+            <a href="#">Instagram</a> •
+            <a href="#">Twitter</a> •
+            <a href="#">LinkedIn</a>
+          </div>
+          
+          <div class="footer-bottom">
+            <p>© ${new Date().getFullYear()} MasixFoods. All rights reserved.</p>
+            <p>This email was sent to ${user.email}. If you have any questions, please contact our support team.</p>
+          </div>
+        </div>
       </div>
     </body>
     </html>
   `;
 
   const text = `
-    Dear ${user.fullName},
+    🎉 ORDER DELIVERED - MasixFoods
+    ===============================
     
-    🎉 Great news! Your order has been successfully delivered to your address.
+    Hello ${user.fullName || user.email}!
     
-    Delivery Confirmation:
-    - Order ID: ${order._id}
-    - Status: DELIVERED
-    - Delivery Date: ${new Date().toLocaleDateString()}
-    - Total Amount: ₦${order.totalAmount.toLocaleString()}
+    🎉 Excellent news! Your delicious meal has been successfully delivered and is ready to enjoy!
     
-    Delivered To:
+    📋 ORDER SUMMARY
+    Order Number: #${order._id.toString().slice(-8).toUpperCase()}
+    Order Date: ${new Date(order.createdAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+    Order Time: ${new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+    Order Type: ${order.orderType === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}
+    Status: DELIVERED
+    
+    🍽️ YOUR DELIVERED ITEMS
+    ${order.items.map((item: any) => 
+      `${item.quantity}x ${item.name} - ₦${item.price.toLocaleString()} each = ₦${(item.price * item.quantity).toLocaleString()}${item.specialInstructions ? ` (Special: ${item.specialInstructions})` : ''}`
+    ).join('\n')}
+    
+    Subtotal: ₦${(order.totalAmount - (order.deliveryFee || 0)).toLocaleString()}
+    ${order.deliveryFee > 0 ? `Delivery Fee: ₦${order.deliveryFee.toLocaleString()}` : ''}
+    TOTAL: ₦${order.totalAmount.toLocaleString()}
+    
+    📍 DELIVERY INFORMATION
+    Delivered to:
     ${order.deliveryAddress.street}
     ${order.deliveryAddress.city}, ${order.deliveryAddress.state}
     ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}
+    Phone: ${order.deliveryAddress.phoneNumber}
+    ${order.deliveryAddress.deliveryInstructions ? `Special Instructions: ${order.deliveryAddress.deliveryInstructions}` : ''}
     
-    We hope you love your purchase! If you have any questions or need assistance, please don't hesitate to contact our customer support team.
+    🎉 YOUR ORDER HAS BEEN DELIVERED!
+    Your delicious African cuisine has been successfully delivered to your doorstep!
+    ⏰ Delivered on: ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} at ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+    We hope you enjoy every bite of your authentic African meal! 🍽️
     
-    Thank you for choosing MasixFoods!
+    ⭐ HOW WAS YOUR EXPERIENCE?
+    We'd love to hear about your dining experience!
+    Rate your order and help us improve our service
     
-    Best regards,
-    MasixFoods Team
+    Thank you for choosing MasixFoods! We hope you enjoyed your delicious African cuisine! 🍽️
+    
+    ---
+    MasixFoods - Premium Taste • Maximum Satisfaction
+    📧 Email: support@masixfoods.com
+    📞 Phone: +234 (0) 800 123 4567
+    🌐 Website: www.masixfoods.com
+    📍 Address: 123 Food Street, Lagos, Nigeria
+    
+    © ${new Date().getFullYear()} MasixFoods. All rights reserved.
+    This email was sent to ${user.email}. If you have any questions, please contact our support team.
   `;
 
   await sendEmail({
@@ -587,7 +1252,7 @@ export const sendOrderDelivered = async (order: any, user: any) => {
 
 // Order cancellation notification
 export const sendOrderCancelled = async (order: any, user: any) => {
-  const subject = 'Order Cancellation Confirmation';
+  const subject = '❌ Order #' + order._id.toString().slice(-8).toUpperCase() + ' Cancelled';
   
   const html = `
     <!DOCTYPE html>
@@ -657,57 +1322,264 @@ export const sendOrderCancelled = async (order: any, user: any) => {
   });
 };
 
-// Order pending notification
+// Order pending notification with professional food/restaurant design
 export const sendOrderPending = async (order: any, user: any) => {
-  const subject = 'Order Initiated - Pending Payment';
+  const subject = '⏳ Order #' + order._id.toString().slice(-8).toUpperCase() + ' Received - Payment Required';
   
+  const itemsList = order.items.map((item: any) => 
+    `<tr style="border-bottom: 1px solid #f0f0f0;">
+      <td style="padding: 12px 10px; vertical-align: top;">
+        <div style="font-weight: 600; color: #2c3e50; margin-bottom: 3px;">${item.name}</div>
+        ${item.specialInstructions ? `<div style="font-size: 11px; color: #7f8c8d; font-style: italic;">Special: ${item.specialInstructions}</div>` : ''}
+      </td>
+      <td style="padding: 12px 10px; text-align: center; vertical-align: top; color: #e67e22; font-weight: 600;">${item.quantity}</td>
+      <td style="padding: 12px 10px; text-align: right; vertical-align: top; color: #27ae60; font-weight: 600;">₦${item.price.toLocaleString()}</td>
+      <td style="padding: 12px 10px; text-align: right; vertical-align: top; color: #2c3e50; font-weight: 700;">₦${(item.price * item.quantity).toLocaleString()}</td>
+    </tr>`
+  ).join('');
+
   const html = `
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
-      <meta charset="utf-8">
-      <title>Order Pending</title>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Order Pending - MasixFoods</title>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { margin: 0; padding: 0; font-family: 'Poppins', Arial, sans-serif; background-color: #f8f9fa; }
+        .email-container { max-width: 650px; margin: 0 auto; background-color: #ffffff; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); padding: 40px 30px; text-align: center; color: white; position: relative; overflow: hidden; }
+        .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>'); }
+        .header-content { position: relative; z-index: 1; }
+        .logo { font-size: 32px; font-weight: 700; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .header-subtitle { font-size: 16px; margin: 10px 0 0 0; opacity: 0.9; font-weight: 300; }
+        .pending-icon { font-size: 48px; margin: 20px 0; }
+        .content { padding: 40px 30px; }
+        .greeting { font-size: 20px; margin-bottom: 25px; color: #2c3e50; font-weight: 500; }
+        .order-card { background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%); border-radius: 15px; padding: 25px; margin: 25px 0; border-left: 5px solid #f39c12; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .order-card h3 { margin: 0 0 20px 0; color: #2c3e50; font-size: 18px; font-weight: 600; }
+        .order-info { display: flex; justify-content: space-between; flex-wrap: wrap; margin-bottom: 15px; }
+        .order-info-item { flex: 1; min-width: 150px; margin: 5px 0; }
+        .order-info-label { font-size: 12px; color: #7f8c8d; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+        .order-info-value { font-size: 16px; color: #2c3e50; font-weight: 600; margin-top: 3px; }
+        .total-amount { font-size: 24px; color: #f39c12; font-weight: 700; text-align: center; margin: 20px 0; padding: 15px; background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%); border-radius: 10px; }
+        .items-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .items-table th { background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%); color: white; padding: 15px 10px; text-align: left; font-weight: 600; font-size: 14px; }
+        .items-table td { padding: 15px 10px; }
+        .delivery-card { background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%); border-radius: 15px; padding: 25px; margin: 25px 0; border-left: 5px solid #27ae60; }
+        .delivery-address { font-size: 16px; line-height: 1.6; color: #2c3e50; }
+        .status-badge { display: inline-block; background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); color: white; padding: 8px 20px; border-radius: 25px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .payment-reminder { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; padding: 25px; border-radius: 15px; margin: 25px 0; text-align: center; }
+        .payment-reminder h3 { margin: 0 0 15px 0; font-size: 20px; }
+        .payment-reminder p { margin: 10px 0; font-size: 16px; opacity: 0.9; }
+        .cta-button { display: inline-block; background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; padding: 15px 30px; text-decoration: none; border-radius: 25px; font-weight: 600; margin: 15px 0; font-size: 16px; }
+        .footer { background: #2c3e50; color: white; padding: 30px; text-align: center; }
+        .footer h3 { margin: 0 0 15px 0; font-size: 24px; font-weight: 600; }
+        .contact-info { margin: 20px 0; }
+        .contact-info p { margin: 8px 0; font-size: 14px; opacity: 0.8; }
+        .social-links { margin: 20px 0; }
+        .social-links a { color: white; text-decoration: none; margin: 0 10px; font-size: 14px; }
+        .footer-bottom { margin-top: 20px; padding-top: 20px; border-top: 1px solid #34495e; font-size: 12px; opacity: 0.7; }
+        @media (max-width: 600px) {
+          .email-container { margin: 0; box-shadow: none; }
+          .header, .content, .footer { padding: 20px; }
+          .order-info { flex-direction: column; }
+          .items-table { font-size: 14px; }
+          .items-table th, .items-table td { padding: 10px 5px; }
+        }
+      </style>
     </head>
-    <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-      <div style="background: linear-gradient(135deg, #ffb347 0%, #ffcc33 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
-        <h1 style="color: white; margin: 0; font-size: 28px;">Order Pending</h1>
-        <p style="color: white; margin: 10px 0 0 0; font-size: 16px;">Your order has been initiated</p>
-      </div>
-      <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-        <p>Dear ${user.fullName},</p>
-        <p>Your order has been initiated and is currently <strong>pending payment</strong>.</p>
-        <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ffb347;">
-          <h3 style="margin: 0 0 15px 0; color: #333;">Order Details</h3>
-          <p><strong>Order ID:</strong> ${order._id}</p>
-          <p><strong>Order Date:</strong> ${new Date(order.createdAt).toLocaleDateString()}</p>
-          <p><strong>Status:</strong> <span style="color: #ffb347; font-weight: bold;">PENDING PAYMENT</span></p>
-          <p><strong>Total Amount:</strong> <span style="font-size: 18px; font-weight: bold; color: #ffb347;">₦${order.totalAmount.toLocaleString()}</span></p>
+    <body>
+      <div class="email-container">
+        <!-- Header -->
+        <div class="header">
+          <div class="header-content">
+            <div class="pending-icon">⏳</div>
+            <h1 class="logo">MasixFoods</h1>
+            <p class="header-subtitle">Premium Taste • Maximum Satisfaction</p>
+          </div>
         </div>
-        <p>Once your payment is completed, your order will be confirmed and you will receive a confirmation email.</p>
-        <p>If you have any questions or need assistance, please contact our customer support team.</p>
-        <p>Best regards,<br><strong>UniShopping Team</strong></p>
+        
+        <!-- Main Content -->
+        <div class="content">
+          <div class="greeting">Hello ${user.fullName || user.email}! 👋</div>
+          
+          <p style="font-size: 18px; color: #2c3e50; margin-bottom: 30px; text-align: center;">
+            🍽️ <strong>Your order has been initiated!</strong> Complete your payment to confirm your delicious meal order.
+          </p>
+          
+          <!-- Order Summary Card -->
+          <div class="order-card">
+            <h3>📋 Order Summary</h3>
+            <div class="order-info">
+              <div class="order-info-item">
+                <div class="order-info-label">Order Number</div>
+                <div class="order-info-value">#${order._id.toString().slice(-8).toUpperCase()}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Date</div>
+                <div class="order-info-value">${new Date(order.createdAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Time</div>
+                <div class="order-info-value">${new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Type</div>
+                <div class="order-info-value">${order.orderType === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Payment Method</div>
+                <div class="order-info-value">${order.paymentMethod === 'paystack' ? '💳 Card Payment' : '💰 Cash on Delivery'}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Status</div>
+                <div class="order-info-value"><span class="status-badge">PENDING PAYMENT</span></div>
+              </div>
+            </div>
+            <div class="total-amount">Total: ₦${order.totalAmount.toLocaleString()}</div>
+          </div>
+          
+          <!-- Order Items -->
+          <div class="order-card">
+            <h3>🍽️ Your Order Items</h3>
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th style="text-align: left;">Item</th>
+                  <th style="text-align: center;">Qty</th>
+                  <th style="text-align: right;">Unit Price</th>
+                  <th style="text-align: right;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itemsList}
+              </tbody>
+              <tfoot>
+                <tr style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); font-weight: 700; border-top: 2px solid #f39c12;">
+                  <td colspan="3" style="padding: 20px 15px; text-align: right; font-size: 16px; color: #2c3e50;">Subtotal:</td>
+                  <td style="padding: 20px 15px; text-align: right; font-size: 16px; color: #2c3e50;">₦${(order.totalAmount - (order.deliveryFee || 0)).toLocaleString()}</td>
+                </tr>
+                ${order.deliveryFee > 0 ? `
+                <tr style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                  <td colspan="3" style="padding: 15px; text-align: right; color: #7f8c8d;">Delivery Fee:</td>
+                  <td style="padding: 15px; text-align: right; color: #7f8c8d;">₦${order.deliveryFee.toLocaleString()}</td>
+                </tr>
+                ` : ''}
+                <tr style="background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); color: white;">
+                  <td colspan="3" style="padding: 20px 15px; text-align: right; font-size: 18px; font-weight: 700;">TOTAL:</td>
+                  <td style="padding: 20px 15px; text-align: right; font-size: 18px; font-weight: 700;">₦${order.totalAmount.toLocaleString()}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          
+          <!-- Delivery Information -->
+          <div class="delivery-card">
+            <h3>📍 ${order.orderType === 'delivery' ? 'Delivery Information' : 'Pickup Information'}</h3>
+            <div class="delivery-address">
+              <strong>${order.orderType === 'delivery' ? 'Delivery Address:' : 'Pickup Location:'}</strong><br>
+              ${order.deliveryAddress.street}<br>
+              ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
+              ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}<br>
+              <strong>Phone:</strong> ${order.deliveryAddress.phoneNumber}
+              ${order.deliveryAddress.deliveryInstructions ? `<br><strong>Special Instructions:</strong> ${order.deliveryAddress.deliveryInstructions}` : ''}
+            </div>
+          </div>
+          
+          <!-- Payment Reminder -->
+          <div class="payment-reminder">
+            <h3>💳 Complete Your Payment</h3>
+            <p>Your order is waiting for payment confirmation</p>
+            <p>Once payment is completed, your order will be confirmed and our chefs will start preparing your delicious meal!</p>
+            <p><strong>Payment Amount: ₦${order.totalAmount.toLocaleString()}</strong></p>
+            <a href="#" class="cta-button">Complete Payment Now</a>
+          </div>
+          
+          <p style="text-align: center; font-size: 16px; color: #2c3e50; margin: 30px 0;">
+            We're excited to serve you delicious, authentic African cuisine! Complete your payment to get started. 🍽️
+          </p>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+          <h3>MasixFoods</h3>
+          <p style="font-size: 16px; margin: 10px 0;">Premium Taste • Maximum Satisfaction</p>
+          
+          <div class="contact-info">
+            <p>📧 Email: support@masixfoods.com</p>
+            <p>📞 Phone: +234 (0) 800 123 4567</p>
+            <p>🌐 Website: www.masixfoods.com</p>
+            <p>📍 Address: 123 Food Street, Lagos, Nigeria</p>
+          </div>
+          
+          <div class="social-links">
+            <a href="#">Facebook</a> •
+            <a href="#">Instagram</a> •
+            <a href="#">Twitter</a> •
+            <a href="#">LinkedIn</a>
+          </div>
+          
+          <div class="footer-bottom">
+            <p>© ${new Date().getFullYear()} MasixFoods. All rights reserved.</p>
+            <p>This email was sent to ${user.email}. If you have any questions, please contact our support team.</p>
+          </div>
+        </div>
       </div>
     </body>
     </html>
   `;
 
   const text = `
-    Dear ${user.fullName},
+    ⏳ ORDER PENDING - MasixFoods
+    =============================
     
-    Your order has been initiated and is currently pending payment.
+    Hello ${user.fullName || user.email}!
     
-    Order Details:
-    - Order ID: ${order._id}
-    - Order Date: ${new Date(order.createdAt).toLocaleDateString()}
-    - Status: PENDING PAYMENT
-    - Total Amount: ₦${order.totalAmount.toLocaleString()}
+    🍽️ Your order has been initiated! Complete your payment to confirm your delicious meal order.
     
-    Once your payment is completed, your order will be confirmed and you will receive a confirmation email.
+    📋 ORDER SUMMARY
+    Order Number: #${order._id.toString().slice(-8).toUpperCase()}
+    Order Date: ${new Date(order.createdAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+    Order Time: ${new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+    Order Type: ${order.orderType === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}
+    Payment Method: ${order.paymentMethod === 'paystack' ? '💳 Card Payment' : '💰 Cash on Delivery'}
+    Status: PENDING PAYMENT
     
-    If you have any questions or need assistance, please contact our customer support team.
+    🍽️ YOUR ORDER ITEMS
+    ${order.items.map((item: any) => 
+      `${item.quantity}x ${item.name} - ₦${item.price.toLocaleString()} each = ₦${(item.price * item.quantity).toLocaleString()}${item.specialInstructions ? ` (Special: ${item.specialInstructions})` : ''}`
+    ).join('\n')}
     
-    Best regards,
-    MasixFoods Team
+    Subtotal: ₦${(order.totalAmount - (order.deliveryFee || 0)).toLocaleString()}
+    ${order.deliveryFee > 0 ? `Delivery Fee: ₦${order.deliveryFee.toLocaleString()}` : ''}
+    TOTAL: ₦${order.totalAmount.toLocaleString()}
+    
+    📍 ${order.orderType === 'delivery' ? 'DELIVERY INFORMATION' : 'PICKUP INFORMATION'}
+    ${order.orderType === 'delivery' ? 'Delivery Address:' : 'Pickup Location:'}
+    ${order.deliveryAddress.street}
+    ${order.deliveryAddress.city}, ${order.deliveryAddress.state}
+    ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}
+    Phone: ${order.deliveryAddress.phoneNumber}
+    ${order.deliveryAddress.deliveryInstructions ? `Special Instructions: ${order.deliveryAddress.deliveryInstructions}` : ''}
+    
+    💳 COMPLETE YOUR PAYMENT
+    Your order is waiting for payment confirmation
+    Once payment is completed, your order will be confirmed and our chefs will start preparing your delicious meal!
+    Payment Amount: ₦${order.totalAmount.toLocaleString()}
+    
+    We're excited to serve you delicious, authentic African cuisine! Complete your payment to get started. 🍽️
+    
+    ---
+    MasixFoods - Premium Taste • Maximum Satisfaction
+    📧 Email: support@masixfoods.com
+    📞 Phone: +234 (0) 800 123 4567
+    🌐 Website: www.masixfoods.com
+    📍 Address: 123 Food Street, Lagos, Nigeria
+    
+    © ${new Date().getFullYear()} MasixFoods. All rights reserved.
+    This email was sent to ${user.email}. If you have any questions, please contact our support team.
   `;
 
   await sendEmail({
@@ -718,23 +1590,304 @@ export const sendOrderPending = async (order: any, user: any) => {
   });
 };
 
-// New order notification to admin
+// New order notification to admin with professional responsive design
 export const sendNewOrderNotification = async (order: any, adminEmail: string) => {
-  const subject = 'New Order Received';
+  const subject = '🆕 New Order #' + order._id.toString().slice(-8).toUpperCase() + ' Received - Action Required';
+  
+  const itemsList = order.items.map((item: any) => 
+    `<tr style="border-bottom: 1px solid #f0f0f0;">
+      <td style="padding: 15px 10px; vertical-align: top;">
+        <div style="font-weight: 600; color: #2c3e50; margin-bottom: 5px;">${item.name}</div>
+        ${item.specialInstructions ? `<div style="font-size: 12px; color: #e74c3c; font-style: italic; background: #fff5f5; padding: 4px 8px; border-radius: 4px; margin-top: 5px;">⚠️ Special: ${item.specialInstructions}</div>` : ''}
+      </td>
+      <td style="padding: 15px 10px; text-align: center; vertical-align: top; color: #e74c3c; font-weight: 600;">${item.quantity}</td>
+      <td style="padding: 15px 10px; text-align: right; vertical-align: top; color: #27ae60; font-weight: 600;">₦${item.price.toLocaleString()}</td>
+      <td style="padding: 15px 10px; text-align: right; vertical-align: top; color: #2c3e50; font-weight: 700;">₦${(item.price * item.quantity).toLocaleString()}</td>
+    </tr>`
+  ).join('');
+
+  const customerName = order.user?.fullName || order.customerInfo?.fullName || 'Guest Customer';
+  const customerEmail = order.user?.email || order.customerInfo?.email || 'N/A';
+  const customerPhone = order.user?.phoneNumber || order.customerInfo?.phoneNumber || order.deliveryAddress?.phoneNumber || 'N/A';
+
+  const html = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>New Order - MasixFoods Admin</title>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { margin: 0; padding: 0; font-family: 'Poppins', Arial, sans-serif; background-color: #f8f9fa; }
+        .email-container { max-width: 700px; margin: 0 auto; background-color: #ffffff; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); padding: 30px; text-align: center; color: white; position: relative; overflow: hidden; }
+        .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>'); }
+        .header-content { position: relative; z-index: 1; }
+        .logo { font-size: 28px; font-weight: 700; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .header-subtitle { font-size: 14px; margin: 5px 0 0 0; opacity: 0.9; font-weight: 300; }
+        .alert-icon { font-size: 40px; margin: 15px 0; }
+        .content { padding: 30px; }
+        .alert-banner { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 25px; text-align: center; }
+        .alert-banner h2 { margin: 0 0 10px 0; font-size: 24px; font-weight: 600; }
+        .alert-banner p { margin: 0; font-size: 16px; opacity: 0.9; }
+        .order-card { background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%); border-radius: 15px; padding: 25px; margin: 20px 0; border-left: 5px solid #e74c3c; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .order-card h3 { margin: 0 0 20px 0; color: #2c3e50; font-size: 18px; font-weight: 600; }
+        .order-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .order-info-item { background: white; padding: 15px; border-radius: 8px; border: 1px solid #e9ecef; }
+        .order-info-label { font-size: 11px; color: #7f8c8d; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 5px; }
+        .order-info-value { font-size: 16px; color: #2c3e50; font-weight: 600; }
+        .total-amount { font-size: 28px; color: #e74c3c; font-weight: 700; text-align: center; margin: 20px 0; padding: 20px; background: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%); border-radius: 10px; border: 2px solid #e74c3c; }
+        .items-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .items-table th { background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%); color: white; padding: 15px 10px; text-align: left; font-weight: 600; font-size: 14px; }
+        .items-table td { padding: 15px 10px; }
+        .customer-card { background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%); border-radius: 15px; padding: 25px; margin: 20px 0; border-left: 5px solid #27ae60; }
+        .delivery-card { background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%); border-radius: 15px; padding: 25px; margin: 20px 0; border-left: 5px solid #2196f3; }
+        .status-badge { display: inline-block; background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); color: white; padding: 8px 20px; border-radius: 25px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .action-required { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%); color: white; padding: 25px; border-radius: 15px; margin: 25px 0; text-align: center; }
+        .action-required h3 { margin: 0 0 15px 0; font-size: 20px; }
+        .action-required p { margin: 10px 0; font-size: 16px; opacity: 0.9; }
+        .cta-button { display: inline-block; background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; padding: 15px 30px; text-decoration: none; border-radius: 25px; font-weight: 600; margin: 15px 10px; font-size: 16px; }
+        .footer { background: #2c3e50; color: white; padding: 25px; text-align: center; }
+        .footer h3 { margin: 0 0 15px 0; font-size: 20px; font-weight: 600; }
+        .contact-info { margin: 15px 0; }
+        .contact-info p { margin: 5px 0; font-size: 14px; opacity: 0.8; }
+        .footer-bottom { margin-top: 15px; padding-top: 15px; border-top: 1px solid #34495e; font-size: 12px; opacity: 0.7; }
+        .priority-high { background: linear-gradient(135deg, #ff4757 0%, #ff3742 100%); color: white; padding: 10px 20px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        @media (max-width: 600px) {
+          .email-container { margin: 0; box-shadow: none; }
+          .header, .content, .footer { padding: 20px; }
+          .order-info { grid-template-columns: 1fr; }
+          .items-table { font-size: 14px; }
+          .items-table th, .items-table td { padding: 10px 5px; }
+          .total-amount { font-size: 24px; }
+          .cta-button { display: block; margin: 10px 0; text-align: center; }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="email-container">
+        <!-- Header -->
+        <div class="header">
+          <div class="header-content">
+            <div class="alert-icon">🆕</div>
+            <h1 class="logo">MasixFoods Admin</h1>
+            <p class="header-subtitle">Order Management System</p>
+          </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="content">
+          <!-- Alert Banner -->
+          <div class="alert-banner">
+            <h2>New Order Received!</h2>
+            <p>Action required - Please process this order immediately</p>
+          </div>
+          
+          <!-- Order Summary Card -->
+          <div class="order-card">
+            <h3>📋 Order Summary</h3>
+            <div class="order-info">
+              <div class="order-info-item">
+                <div class="order-info-label">Order Number</div>
+                <div class="order-info-value">#${order._id.toString().slice(-8).toUpperCase()}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Date</div>
+                <div class="order-info-value">${new Date(order.createdAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Time</div>
+                <div class="order-info-value">${new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Type</div>
+                <div class="order-info-value">${order.orderType === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Payment Method</div>
+                <div class="order-info-value">${order.paymentMethod === 'paystack' ? '💳 Card Payment' : '💰 Cash on Delivery'}</div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Payment Status</div>
+                <div class="order-info-value"><span class="status-badge">${order.status?.toUpperCase() || 'PENDING'}</span></div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Order Status</div>
+                <div class="order-info-value"><span class="status-badge">${order.status.toUpperCase()}</span></div>
+              </div>
+              <div class="order-info-item">
+                <div class="order-info-label">Items Count</div>
+                <div class="order-info-value">${order.items.length} item${order.items.length > 1 ? 's' : ''}</div>
+              </div>
+            </div>
+            <div class="total-amount">Total: ₦${order.totalAmount.toLocaleString()}</div>
+          </div>
+          
+          <!-- Customer Information -->
+          <div class="customer-card">
+            <h3>👤 Customer Information</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+              <div>
+                <div class="order-info-label">Customer Name</div>
+                <div class="order-info-value">${customerName}</div>
+              </div>
+              <div>
+                <div class="order-info-label">Email Address</div>
+                <div class="order-info-value">${customerEmail}</div>
+              </div>
+              <div>
+                <div class="order-info-label">Phone Number</div>
+                <div class="order-info-value">${customerPhone}</div>
+              </div>
+              <div>
+                <div class="order-info-label">Customer Type</div>
+                <div class="order-info-value">${order.user ? '👤 Registered User' : '👤 Guest Customer'}</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Order Items -->
+          <div class="order-card">
+            <h3>🍽️ Order Items</h3>
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th style="text-align: left;">Item</th>
+                  <th style="text-align: center;">Qty</th>
+                  <th style="text-align: right;">Unit Price</th>
+                  <th style="text-align: right;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itemsList}
+              </tbody>
+              <tfoot>
+                <tr style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); font-weight: 700; border-top: 2px solid #e74c3c;">
+                  <td colspan="3" style="padding: 20px 15px; text-align: right; font-size: 16px; color: #2c3e50;">Subtotal:</td>
+                  <td style="padding: 20px 15px; text-align: right; font-size: 16px; color: #2c3e50;">₦${(order.totalAmount - (order.deliveryFee || 0)).toLocaleString()}</td>
+                </tr>
+                ${order.deliveryFee > 0 ? `
+                <tr style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                  <td colspan="3" style="padding: 15px; text-align: right; color: #7f8c8d;">Delivery Fee:</td>
+                  <td style="padding: 15px; text-align: right; color: #7f8c8d;">₦${order.deliveryFee.toLocaleString()}</td>
+                </tr>
+                ` : ''}
+                <tr style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white;">
+                  <td colspan="3" style="padding: 20px 15px; text-align: right; font-size: 18px; font-weight: 700;">TOTAL:</td>
+                  <td style="padding: 20px 15px; text-align: right; font-size: 18px; font-weight: 700;">₦${order.totalAmount.toLocaleString()}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          
+          <!-- Delivery Information -->
+          <div class="delivery-card">
+            <h3>📍 ${order.orderType === 'delivery' ? 'Delivery Information' : 'Pickup Information'}</h3>
+            <div style="font-size: 16px; line-height: 1.6; color: #2c3e50;">
+              <strong>${order.orderType === 'delivery' ? 'Delivery Address:' : 'Pickup Location:'}</strong><br>
+              ${order.deliveryAddress.street}<br>
+              ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
+              ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}<br>
+              <strong>Phone:</strong> ${order.deliveryAddress.phoneNumber}
+              ${order.deliveryAddress.deliveryInstructions ? `<br><strong>Special Instructions:</strong> ${order.deliveryAddress.deliveryInstructions}` : ''}
+            </div>
+          </div>
+          
+          <!-- Action Required -->
+          <div class="action-required">
+            <h3>⚡ Immediate Action Required</h3>
+            <p>This order needs to be processed immediately to ensure customer satisfaction</p>
+            <p><strong>Priority Level:</strong> <span class="priority-high">HIGH</span></p>
+            <p>Please update the order status in the admin panel as soon as possible</p>
+            <a href="#" class="cta-button">View Order in Admin Panel</a>
+            <a href="#" class="cta-button">Update Order Status</a>
+          </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+          <h3>MasixFoods Admin Panel</h3>
+          <p style="font-size: 14px; margin: 10px 0;">Order Management System</p>
+          
+          <div class="contact-info">
+            <p>📧 Admin Email: ${adminEmail}</p>
+            <p>📞 Support: +234 (0) 800 123 4567</p>
+            <p>🌐 Admin Panel: admin.masixfoods.com</p>
+            <p>⏰ Order received: ${new Date().toLocaleString()}</p>
+          </div>
+          
+          <div class="footer-bottom">
+            <p>© ${new Date().getFullYear()} MasixFoods. All rights reserved.</p>
+            <p>This is an automated notification from the MasixFoods order management system.</p>
+          </div>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
   const text = `
-    A new order has been received:
+    🆕 NEW ORDER RECEIVED - MasixFoods Admin
+    ========================================
     
-    Order ID: ${order._id}
-    Customer: ${order.user.fullName}
-    Total Amount: ${order.totalAmount}
+    ⚡ IMMEDIATE ACTION REQUIRED - Please process this order immediately!
     
-    Please process this order as soon as possible.
+    📋 ORDER SUMMARY
+    Order Number: #${order._id.toString().slice(-8).toUpperCase()}
+    Order Date: ${new Date(order.createdAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+    Order Time: ${new Date(order.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+    Order Type: ${order.orderType === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}
+    Payment Method: ${order.paymentMethod === 'paystack' ? '💳 Card Payment' : '💰 Cash on Delivery'}
+    Payment Status: ${order.status?.toUpperCase() || 'PENDING'}
+    Order Status: ${order.status.toUpperCase()}
+    Items Count: ${order.items.length} item${order.items.length > 1 ? 's' : ''}
+    Total Amount: ₦${order.totalAmount.toLocaleString()}
+    
+    👤 CUSTOMER INFORMATION
+    Customer Name: ${customerName}
+    Email Address: ${customerEmail}
+    Phone Number: ${customerPhone}
+    Customer Type: ${order.user ? '👤 Registered User' : '👤 Guest Customer'}
+    
+    🍽️ ORDER ITEMS
+    ${order.items.map((item: any) => 
+      `${item.quantity}x ${item.name} - ₦${item.price.toLocaleString()} each = ₦${(item.price * item.quantity).toLocaleString()}${item.specialInstructions ? ` (Special: ${item.specialInstructions})` : ''}`
+    ).join('\n')}
+    
+    Subtotal: ₦${(order.totalAmount - (order.deliveryFee || 0)).toLocaleString()}
+    ${order.deliveryFee > 0 ? `Delivery Fee: ₦${order.deliveryFee.toLocaleString()}` : ''}
+    TOTAL: ₦${order.totalAmount.toLocaleString()}
+    
+    📍 ${order.orderType === 'delivery' ? 'DELIVERY INFORMATION' : 'PICKUP INFORMATION'}
+    ${order.orderType === 'delivery' ? 'Delivery Address:' : 'Pickup Location:'}
+    ${order.deliveryAddress.street}
+    ${order.deliveryAddress.city}, ${order.deliveryAddress.state}
+    ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}
+    Phone: ${order.deliveryAddress.phoneNumber}
+    ${order.deliveryAddress.deliveryInstructions ? `Special Instructions: ${order.deliveryAddress.deliveryInstructions}` : ''}
+    
+    ⚡ IMMEDIATE ACTION REQUIRED
+    This order needs to be processed immediately to ensure customer satisfaction
+    Priority Level: HIGH
+    Please update the order status in the admin panel as soon as possible
+    
+    ---
+    MasixFoods Admin Panel - Order Management System
+    📧 Admin Email: ${adminEmail}
+    📞 Support: +234 (0) 800 123 4567
+    🌐 Admin Panel: admin.masixfoods.com
+    ⏰ Order received: ${new Date().toLocaleString()}
+    
+    © ${new Date().getFullYear()} MasixFoods. All rights reserved.
+    This is an automated notification from the MasixFoods order management system.
   `;
 
   await sendEmail({
     to: adminEmail, 
     subject,
     text,
+    html,
   });
 };
 

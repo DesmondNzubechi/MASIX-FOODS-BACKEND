@@ -266,13 +266,9 @@ export const resetPasswordValidationRules: ValidationRule[] = [
 
 // Order status update validation rules
 export const updateOrderStatusValidationRules: ValidationRule[] = [
-  { field: 'status', required: true, type: 'string', enum: ['pending', 'confirmed', 'preparing', 'ready', 'delivered', 'picked_up', 'cancelled'], customMessage: 'Order status is required and must be one of: pending, confirmed, preparing, ready, delivered, picked_up, cancelled' },
+  { field: 'status', required: true, type: 'string', enum: ['pending_payment', 'confirmed', 'preparing', 'ready', 'delivered', 'picked_up', 'cancelled'], customMessage: 'Order status is required and must be one of: pending_payment, confirmed, preparing, ready, delivered, picked_up, cancelled' },
 ];
 
-// Payment status update validation rules
-export const updatePaymentStatusValidationRules: ValidationRule[] = [
-  { field: 'status', required: true, type: 'string', enum: ['pending', 'completed', 'Confirmed', 'failed', 'refunded'], customMessage: 'Payment status is required and must be one of: pending, completed, failed, refunded' },
-];
 
 // Order creation validation rules
 export const createOrderValidationRules: ValidationRule[] = [
