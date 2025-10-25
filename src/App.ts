@@ -363,7 +363,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 
 // Routes
 app.get("/", (req: Request, res: Response) => {
-  res.send("Masixfoods API IS WORKING");
+  res.send("Masixfoods API IS WORKING"); 
 });
 
 app.use("/api/v1/auth", authRoute);

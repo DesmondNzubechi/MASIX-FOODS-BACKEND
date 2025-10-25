@@ -30,12 +30,31 @@ export const createReview = catchAsync(async (req: AuthenticatedRequest, res: Re
     return next(new AppError("Menu item not found. Please try again", 404));
   }
 
-  const review = await Review.create({
+  // Check if user has already reviewed this menu item
+  const existingReview = await Review.findOne({
     user: user._id,
     menuItem: menuItemId,
-    rating,
-    comment,
-  });  
+  });
+
+  if (existingReview) {
+    return next(new AppError("You have already reviewed this menu item. You can only review each item once.", 400));
+  }
+
+  let review;
+  try {
+    review = await Review.create({
+      user: user._id,
+      menuItem: menuItemId,
+      rating,
+      comment,
+    });
+  } catch (error: any) {
+    // Handle duplicate key error as a fallback
+    if (error.code === 11000) {
+      return next(new AppError("You have already reviewed this menu item. You can only review each item once.", 400));
+    }
+    throw error; // Re-throw other errors
+  }  
 
   // Add review to menu item's embedded reviews array
   const menuReview = {
@@ -93,7 +112,65 @@ export const getMenuItemReviews = catchAsync(async (req: AuthenticatedRequest, r
     },
   });
 });
- 
+
+// Update user's own review
+export const updateReview = catchAsync(async (req: AuthenticatedRequest, res: Response, next) => {
+  const { rating, comment } = req.body;
+  const token = req.cookies.jwt;
+
+  if (!token) {
+    return next(
+      new AppError("You are not authorised to access this route", 401)
+    );
+  }
+
+  const user = await verifyTokenAndGetUser(token, next);
+
+  if (!user) {
+    return next(new AppError("User not found. Please try again", 404));
+  }
+
+  const review = await Review.findOne({
+    _id: req.params.id,
+    user: user._id,
+  });
+
+  if (!review) {
+    return next(new AppError("Review not found or you don't have permission to update it", 404));
+  }
+
+  // Update review
+  review.rating = rating;
+  review.comment = comment;
+  review.status = 'pending'; // Reset to pending when updated
+  await review.save();
+
+  // Update the embedded review in menu item
+  const menuItem = await Menu.findById(review.menuItem);
+  if (menuItem) {
+    const reviewIndex = menuItem.reviews.findIndex(
+      (r) => r.user.toString() === review.user.toString()
+    );
+    if (reviewIndex > -1) {
+      menuItem.reviews[reviewIndex].rating = rating;
+      menuItem.reviews[reviewIndex].comment = comment;
+    }
+    
+    // Recalculate average rating
+    const totalRating = menuItem.reviews.reduce((acc, review) => acc + review.rating, 0);
+    menuItem.ratings = totalRating / menuItem.reviews.length;
+    
+    await menuItem.save();
+  }
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      review,
+    },
+  });
+});
+
 // Update review status (admin only)
 export const updateReviewStatus = catchAsync(async (req: AuthenticatedRequest, res: Response) => {
   const { status } = req.body;

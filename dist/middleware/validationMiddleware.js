@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateContactForm = exports.bulkContactValidationRules = exports.contactAssignmentValidationRules = exports.contactUpdateValidationRules = exports.contactFormValidationRules = exports.menuItemSearchValidationRules = exports.forgotPasswordValidationRules = exports.updateProfileValidationRules = exports.verifyPaymentValidationRules = exports.createPaymentValidationRules = exports.updateReviewValidationRules = exports.createReviewValidationRules = exports.deliveryAddressValidationRules = exports.customerInfoValidationRules = exports.orderItemValidationRules = exports.createOrderValidationRules = exports.updatePaymentStatusValidationRules = exports.updateOrderStatusValidationRules = exports.resetPasswordValidationRules = exports.changePasswordValidationRules = exports.updateMeValidationRules = exports.loginValidationRules = exports.registerValidationRules = exports.updateUserValidationRules = exports.createUserValidationRules = exports.userRoleValidationRules = exports.menuValidationRules = exports.validateRequestBody = void 0;
+exports.validateContactForm = exports.bulkContactValidationRules = exports.contactAssignmentValidationRules = exports.contactUpdateValidationRules = exports.contactFormValidationRules = exports.menuItemSearchValidationRules = exports.forgotPasswordValidationRules = exports.updateProfileValidationRules = exports.verifyPaymentValidationRules = exports.createPaymentValidationRules = exports.updateReviewValidationRules = exports.createReviewValidationRules = exports.deliveryAddressValidationRules = exports.customerInfoValidationRules = exports.orderItemValidationRules = exports.createOrderValidationRules = exports.updateOrderStatusValidationRules = exports.resetPasswordValidationRules = exports.changePasswordValidationRules = exports.updateMeValidationRules = exports.loginValidationRules = exports.registerValidationRules = exports.updateUserValidationRules = exports.createUserValidationRules = exports.userRoleValidationRules = exports.menuValidationRules = exports.validateRequestBody = void 0;
 const appError_1 = require("../errors/appError");
 // Email validation function
 const isValidEmail = (email) => {
@@ -224,11 +224,7 @@ exports.resetPasswordValidationRules = [
 ];
 // Order status update validation rules
 exports.updateOrderStatusValidationRules = [
-    { field: 'status', required: true, type: 'string', enum: ['pending', 'confirmed', 'preparing', 'ready', 'delivered', 'picked_up', 'cancelled'], customMessage: 'Order status is required and must be one of: pending, confirmed, preparing, ready, delivered, picked_up, cancelled' },
-];
-// Payment status update validation rules
-exports.updatePaymentStatusValidationRules = [
-    { field: 'status', required: true, type: 'string', enum: ['pending', 'completed', 'Confirmed', 'failed', 'refunded'], customMessage: 'Payment status is required and must be one of: pending, completed, failed, refunded' },
+    { field: 'status', required: true, type: 'string', enum: ['pending_payment', 'confirmed', 'preparing', 'ready', 'delivered', 'picked_up', 'cancelled'], customMessage: 'Order status is required and must be one of: pending_payment, confirmed, preparing, ready, delivered, picked_up, cancelled' },
 ];
 // Order creation validation rules
 exports.createOrderValidationRules = [

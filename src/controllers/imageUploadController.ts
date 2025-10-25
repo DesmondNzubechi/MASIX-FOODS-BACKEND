@@ -23,11 +23,11 @@ export const handleImageUpload = (req: Request, res: Response, next: Function) =
       return res.status(400).json({     
         status: 'error',
         message: err.message  
-      });
+      }); 
     } else if (err) {
       return res.status(400).json({
         status: 'error',
-        message: err.message
+        message: err.message 
       });
     }
     next();

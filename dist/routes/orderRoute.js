@@ -166,7 +166,7 @@ router.get('/', orderController_1.getAllOrders);
  *             properties:
  *               status:
  *                 type: string
- *                 enum: [pending, confirmed, preparing, ready, delivered, picked_up, cancelled]
+ *                 enum: [pending_payment, confirmed, preparing, ready, delivered, picked_up, cancelled]
  *     responses:
  *       200:
  *         description: Order status updated successfully

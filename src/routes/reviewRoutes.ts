@@ -6,7 +6,8 @@ import {
 } from '../middleware/validationMiddleware';
 import {
   createReview,
-  getMenuItemReviews, 
+  getMenuItemReviews,
+  updateReview,
   updateReviewStatus,
   deleteReview,
   getPendingReviews,
@@ -80,7 +81,52 @@ router.get('/menu-item/:menuItemId', getMenuItemReviews);
  *         description: Unauthorized
  */
 router.post('/', validateRequestBody(createReviewValidationRules), createReview);
- 
+
+/**
+ * @swagger
+ * /api/v1/reviews/{id}:
+ *   patch:
+ *     summary: Update a review
+ *     tags: [Reviews]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Review ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - rating
+ *               - comment
+ *             properties:
+ *               rating:
+ *                 type: integer
+ *                 minimum: 1
+ *                 maximum: 5
+ *                 description: Rating (1-5)
+ *               comment:
+ *                 type: string
+ *                 description: Review comment
+ *     responses:
+ *       200:
+ *         description: Review updated successfully
+ *       400:
+ *         description: Validation error
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: Review not found
+ */
+router.patch('/:id', validateRequestBody(createReviewValidationRules), updateReview);
+  
 /**
  * @swagger
  * /api/v1/reviews/{id}:

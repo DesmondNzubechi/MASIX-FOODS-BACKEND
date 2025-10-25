@@ -39,15 +39,14 @@ exports.paystackWebhook = (0, catchAsync_1.default)((req, res) => __awaiter(void
         if (!order)
             return res.status(404).send('Order not found');
         // Check if already processed
-        if (payment.status === 'completed' && order.paymentStatus === 'completed') {
+        if (payment.status === 'completed' && order.status === 'confirmed') {
             return res.status(200).send('Already confirmed');
         }
         // Update payment status
         payment.status = 'completed';
         payment.paymentProviderReference = event.data.reference;
         yield payment.save();
-        // Update order status
-        order.paymentStatus = 'completed';
+        // Update order status to confirmed (payment completed)
         order.status = 'confirmed';
         yield order.save();
         // Create payment success notification (only for authenticated users)
@@ -74,8 +73,7 @@ exports.paystackWebhook = (0, catchAsync_1.default)((req, res) => __awaiter(void
         // Update payment status
         payment.status = 'failed';
         yield payment.save();
-        // Update order status
-        order.paymentStatus = 'failed';
+        // Update order status to cancelled (payment failed)
         order.status = 'cancelled';
         yield order.save();
         // Create payment failure notification (only for authenticated users)
@@ -95,7 +93,7 @@ exports.paystackWebhook = (0, catchAsync_1.default)((req, res) => __awaiter(void
 exports.verifyPayment = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { reference } = req.params;
     const payment = yield paymentModel_1.default.findOne({ paymentReference: reference })
-        .populate('order', 'user totalAmount status paymentStatus');
+        .populate('order', 'user totalAmount status');
     if (!payment) {
         return res.status(404).json({
             status: 'error',

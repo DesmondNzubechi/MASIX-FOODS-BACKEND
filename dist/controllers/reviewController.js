@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getAllReviews = exports.getPendingReviews = exports.deleteReview = exports.updateReviewStatus = exports.getMenuItemReviews = exports.createReview = void 0;
+exports.getAllReviews = exports.getPendingReviews = exports.deleteReview = exports.updateReviewStatus = exports.updateReview = exports.getMenuItemReviews = exports.createReview = void 0;
 const reviewModel_1 = __importDefault(require("../models/reviewModel"));
 const catchAsync_1 = __importDefault(require("../utils/catchAsync"));
 const appError_1 = require("../errors/appError");
@@ -34,12 +34,30 @@ exports.createReview = (0, catchAsync_1.default)((req, res, next) => __awaiter(v
     if (!theMenu) {
         return next(new appError_1.AppError("Menu item not found. Please try again", 404));
     }
-    const review = yield reviewModel_1.default.create({
+    // Check if user has already reviewed this menu item
+    const existingReview = yield reviewModel_1.default.findOne({
         user: user._id,
         menuItem: menuItemId,
-        rating,
-        comment,
     });
+    if (existingReview) {
+        return next(new appError_1.AppError("You have already reviewed this menu item. You can only review each item once.", 400));
+    }
+    let review;
+    try {
+        review = yield reviewModel_1.default.create({
+            user: user._id,
+            menuItem: menuItemId,
+            rating,
+            comment,
+        });
+    }
+    catch (error) {
+        // Handle duplicate key error as a fallback
+        if (error.code === 11000) {
+            return next(new appError_1.AppError("You have already reviewed this menu item. You can only review each item once.", 400));
+        }
+        throw error; // Re-throw other errors
+    }
     // Add review to menu item's embedded reviews array
     const menuReview = {
         user: user._id,
@@ -87,6 +105,49 @@ exports.getMenuItemReviews = (0, catchAsync_1.default)((req, res) => __awaiter(v
         results: reviews.length,
         data: {
             reviews,
+        },
+    });
+}));
+// Update user's own review
+exports.updateReview = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const { rating, comment } = req.body;
+    const token = req.cookies.jwt;
+    if (!token) {
+        return next(new appError_1.AppError("You are not authorised to access this route", 401));
+    }
+    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+    if (!user) {
+        return next(new appError_1.AppError("User not found. Please try again", 404));
+    }
+    const review = yield reviewModel_1.default.findOne({
+        _id: req.params.id,
+        user: user._id,
+    });
+    if (!review) {
+        return next(new appError_1.AppError("Review not found or you don't have permission to update it", 404));
+    }
+    // Update review
+    review.rating = rating;
+    review.comment = comment;
+    review.status = 'pending'; // Reset to pending when updated
+    yield review.save();
+    // Update the embedded review in menu item
+    const menuItem = yield menuModel_1.default.findById(review.menuItem);
+    if (menuItem) {
+        const reviewIndex = menuItem.reviews.findIndex((r) => r.user.toString() === review.user.toString());
+        if (reviewIndex > -1) {
+            menuItem.reviews[reviewIndex].rating = rating;
+            menuItem.reviews[reviewIndex].comment = comment;
+        }
+        // Recalculate average rating
+        const totalRating = menuItem.reviews.reduce((acc, review) => acc + review.rating, 0);
+        menuItem.ratings = totalRating / menuItem.reviews.length;
+        yield menuItem.save();
+    }
+    res.status(200).json({
+        status: 'success',
+        data: {
+            review,
         },
     });
 }));

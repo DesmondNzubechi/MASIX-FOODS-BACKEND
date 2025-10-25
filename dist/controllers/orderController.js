@@ -105,7 +105,7 @@ exports.createOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
         orderType,
         paymentMethod,
         deliveryFee: deliveryFee || 0,
-        status: 'pending',
+        status: 'pending_payment',
         paymentReference: paystackResponse.reference,
     };
     // Add user ID if authenticated
@@ -126,7 +126,7 @@ exports.createOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
         amount: totalAmount,
         currency: 'NGN',
         paymentMethod,
-        status: 'pending',
+        status: 'pending_payment',
         paymentReference: paystackResponse.reference,
         paymentProvider: 'paystack',
         paymentProviderReference: paystackResponse.reference,
@@ -156,20 +156,6 @@ exports.createOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
             console.error('Failed to create order notification:', error);
         }
     }
-    // Send order confirmation email
-    try {
-        if (user) {
-            yield (0, emailService_1.sendOrderConfirmation)(populatedOrder, user);
-        }
-        else {
-            // For unauthenticated users, send email to customer info
-            yield (0, emailService_1.sendOrderConfirmation)(populatedOrder, customerData);
-        }
-    }
-    catch (error) {
-        console.error('Failed to send order confirmation email:', error);
-        // Don't return error, just log it to prevent breaking the order flow
-    }
     // Notify admin about new order
     try {
         yield (0, emailService_1.sendNewOrderNotification)(populatedOrder, process.env.ADMIN_EMAIL || 'admin@example.com');
@@ -177,9 +163,15 @@ exports.createOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
     catch (error) {
         console.error('Failed to send admin notification:', error);
     }
-    // After order is created and populatedOrder is available, send pending email
+    // Send order pending email (not confirmation - that comes after payment)
     try {
-        yield (0, emailService_1.sendOrderPending)(populatedOrder, user);
+        if (user) {
+            yield (0, emailService_1.sendOrderPending)(populatedOrder, user);
+        }
+        else {
+            // For unauthenticated users, send email to customer info
+            yield (0, emailService_1.sendOrderPending)(populatedOrder, customerData);
+        }
     }
     catch (error) {
         console.error('Failed to send order pending email:', error);
@@ -247,49 +239,56 @@ exports.updateOrderStatus = (0, catchAsync_1.default)((req, res) => __awaiter(vo
     const order = yield orderModel_1.default.findByIdAndUpdate(req.params.id, { status }, {
         new: true,
         runValidators: true,
-    }).populate('user').populate('items.product');
+    }).populate('user').populate('items.menuItem');
     if (!order) {
         throw new appError_1.AppError('No order found with that ID', 404);
     }
-    // Ensure user is populated
-    // let user = order.user;
-    // if (!user || !user.email) {
-    //   user = await User.findById(order.user);
-    // }
-    let user = order.user;
-    if (!user || typeof user !== 'object' || !('email' in user)) {
-        user = yield userModel_1.default.findById(order.user);
+    // Prepare user data for email sending
+    let userData = null;
+    if (order.user) {
+        // Authenticated user
+        let user = order.user;
+        if (!user || typeof user !== 'object' || !('email' in user)) {
+            user = yield userModel_1.default.findById(order.user);
+        }
+        userData = user;
+    }
+    else if (order.customerInfo) {
+        // Guest user
+        userData = order.customerInfo;
     }
     // Send appropriate email based on status change
-    try {
-        switch (status) {
-            case 'confirmed':
-                yield (0, emailService_1.sendOrderConfirmation)(order, user);
-                break;
-            case 'preparing':
-                yield (0, emailService_1.sendOrderProcessing)(order, user);
-                break;
-            case 'ready':
-                if (order.orderType === 'pickup') {
-                    yield (0, emailService_1.sendOrderReadyForPickup)(order, user);
-                }
-                else {
-                    yield (0, emailService_1.sendOrderReadyForDelivery)(order, user);
-                }
-                break;
-            case 'delivered':
-                yield (0, emailService_1.sendOrderDelivered)(order, user);
-                break;
-            case 'picked_up':
-                yield (0, emailService_1.sendOrderPickedUp)(order, user);
-                break;
-            case 'cancelled':
-                yield (0, emailService_1.sendOrderCancelled)(order, user);
-                break;
+    if (userData) {
+        try {
+            switch (status) {
+                case 'confirmed':
+                    yield (0, emailService_1.sendOrderConfirmation)(order, userData);
+                    break;
+                case 'preparing':
+                    yield (0, emailService_1.sendOrderProcessing)(order, userData);
+                    break;
+                case 'ready':
+                    if (order.orderType === 'pickup') {
+                        yield (0, emailService_1.sendOrderReadyForPickup)(order, userData);
+                    }
+                    else {
+                        yield (0, emailService_1.sendOrderReadyForDelivery)(order, userData);
+                    }
+                    break;
+                case 'delivered':
+                    yield (0, emailService_1.sendOrderDelivered)(order, userData);
+                    break;
+                case 'picked_up':
+                    yield (0, emailService_1.sendOrderPickedUp)(order, userData);
+                    break;
+                case 'cancelled':
+                    yield (0, emailService_1.sendOrderCancelled)(order, userData);
+                    break;
+            }
         }
-    }
-    catch (error) {
-        console.error('Failed to send status update email:', error);
+        catch (error) {
+            console.error('Failed to send status update email:', error);
+        }
     }
     // Create order status update notification (only for authenticated users)
     if (order.user) {
@@ -324,8 +323,8 @@ exports.cancelOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
     if (!order) {
         throw new appError_1.AppError('No order found with that ID', 404);
     }
-    if (order.status !== 'pending') {
-        throw new appError_1.AppError('Can only cancel pending orders', 400);
+    if (order.status !== 'pending_payment') {
+        throw new appError_1.AppError('Can only cancel orders with pending payment', 400);
     }
     order.status = 'cancelled';
     yield order.save();
@@ -364,22 +363,6 @@ exports.getAllOrders = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
         },
     });
 }));
-// Verify payment
-// export const verifyOrderPayment = catchAsync(async (req: AuthenticatedRequest, res: Response) => {
-//   const { reference } = req.params;
-//   //const result = await verifyPayment(reference);
-//   if (result.success && result.payment && typeof result.payment.order === 'string') {
-//     const order = await Order.findOne({ _id: result.payment.order });
-//     if (order) {
-//       order.paymentStatus = 'completed';
-//       await order.save();
-//     }
-//   }
-//   res.status(200).json({
-//     status: 'success',
-//     data: result,
-//   });
-// });  
 exports.paystackOrderWebhook = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     const secret = process.env.PAYSTACK_SECRET_KEY;
     if (!secret) {
@@ -402,19 +385,28 @@ exports.paystackOrderWebhook = (0, catchAsync_1.default)((req, res, next) => __a
         // Find the order
         // const order = await Order.findById(payment.order);
         // if (!order) return res.status(404).send('Order not found');
-        if ( /*theOrder.status === 'completed' && order.paymentStatus === 'completed' && order.status === 'confirmed'*/theOrder.status === 'confirmed') {
+        if (theOrder.status === 'confirmed') {
             return res.status(200).send('Order already confirmed');
         }
-        // Update payment and order status
-        // payment.status = 'completed';
-        // await payment.save();
-        theOrder.paymentStatus = 'completed';
+        // Update order status to confirmed (payment completed)
         theOrder.status = 'confirmed';
         yield theOrder.save();
-        // Fetch user details for email
-        const user = yield userModel_1.default.findById(theOrder.user);
-        if (user) {
-            yield (0, emailService_1.sendOrderConfirmation)(theOrder, user);
+        // Send confirmation email
+        try {
+            if (theOrder.user) {
+                // Authenticated user
+                const user = yield userModel_1.default.findById(theOrder.user);
+                if (user) {
+                    yield (0, emailService_1.sendOrderConfirmation)(theOrder, user);
+                }
+            }
+            else if (theOrder.customerInfo) {
+                // Guest user
+                yield (0, emailService_1.sendOrderConfirmation)(theOrder, theOrder.customerInfo);
+            }
+        }
+        catch (error) {
+            console.error('Failed to send order confirmation email:', error);
         }
         return res.status(200).send('Order confirmed successfully');
     }

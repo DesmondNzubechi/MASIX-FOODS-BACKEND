@@ -24,8 +24,7 @@ const getMonthlySales = () => __awaiter(void 0, void 0, void 0, function* () {
         {
             $match: {
                 createdAt: { $gte: startDate },
-                status: { $ne: 'cancelled' },
-                paymentStatus: 'completed',
+                status: { $in: ['confirmed', 'preparing', 'ready', 'delivered', 'picked_up'] },
             },
         },
         {

@@ -45,8 +45,7 @@ exports.getDashboardOverview = (0, catchAsync_1.default)((req, res) => __awaiter
             {
                 $match: {
                     createdAt: { $gte: (0, date_fns_1.startOfDay)(today) },
-                    status: { $ne: 'cancelled' },
-                    paymentStatus: 'completed',
+                    status: { $in: ['confirmed', 'preparing', 'ready', 'delivered', 'picked_up'] },
                 },
             },
             {
@@ -61,8 +60,7 @@ exports.getDashboardOverview = (0, catchAsync_1.default)((req, res) => __awaiter
             {
                 $match: {
                     createdAt: { $gte: lastWeek },
-                    status: { $ne: 'cancelled' },
-                    paymentStatus: 'completed',
+                    status: { $in: ['confirmed', 'preparing', 'ready', 'delivered', 'picked_up'] },
                 },
             },
             {
@@ -76,8 +74,7 @@ exports.getDashboardOverview = (0, catchAsync_1.default)((req, res) => __awaiter
         orderModel_1.default.aggregate([
             {
                 $match: {
-                    status: { $ne: 'cancelled' },
-                    paymentStatus: 'completed',
+                    status: { $in: ['confirmed', 'preparing', 'ready', 'delivered', 'picked_up'] },
                 },
             },
             {
