@@ -141,24 +141,40 @@ router.route("/fetchMe").get(fetchMe);
  * @swagger
  * /api/v1/auth/updateMe:
  *   patch:
- *     summary: Update user profile
+ *     summary: Update user profile (email, fullName, phoneNumber)
  *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
+ *             description: At least one field must be provided
  *             properties:
- *               name:
- *                 type: string
  *               email:
  *                 type: string
+ *                 minLength: 5
+ *                 maxLength: 100
+ *                 description: User email address (optional)
+ *               fullName:
+ *                 type: string
+ *                 minLength: 2
+ *                 maxLength: 50
+ *                 description: User full name (optional)
+ *               phoneNumber:
+ *                 type: string
+ *                 minLength: 10
+ *                 maxLength: 20
+ *                 description: User phone number (optional)
  *     responses:
  *       200:
  *         description: User profile updated successfully
- *       403:
- *         description: Access forbidden
+ *       400:
+ *         description: Validation error or email already in use
+ *       401:
+ *         description: Unauthorized
  */
 
 router.route("/updateMe").patch(protectedRoute, validateRequestBody(updateMeValidationRules), updateMe);

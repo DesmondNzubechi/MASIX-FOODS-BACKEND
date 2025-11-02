@@ -85,7 +85,7 @@ exports.sendBulkEmail = (0, catchAsync_1.default)((req, res, next) => __awaiter(
         message,
         htmlContent,
         tags,
-        companyName: companyName || 'MasixFoods',
+        companyName: companyName || 'MASIX FOODS LTD.',
         companyWebsite: companyWebsite || process.env.ORIGIN_URL || 'https://masixfoods.com'
     });
     return (0, appResponse_1.AppResponse)(res, 200, 'success', 'Bulk email operation completed', result);

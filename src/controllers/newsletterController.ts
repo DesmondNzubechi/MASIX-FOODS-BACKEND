@@ -101,7 +101,7 @@ export const sendBulkEmail = catchAsync(async (req: Request, res: Response, next
   if (!subject || !message) {
     return next(new AppError('Subject and message are required', 400));
   }
-
+ 
   // If scheduled for future, you could implement a job queue here
   if (scheduledFor && new Date(scheduledFor) > new Date()) {
     return next(new AppError('Scheduled emails not yet implemented', 400));
@@ -112,7 +112,7 @@ export const sendBulkEmail = catchAsync(async (req: Request, res: Response, next
     message,
     htmlContent,
     tags,
-    companyName: companyName || 'MasixFoods',
+    companyName: companyName || 'MASIX FOODS LTD.',
     companyWebsite: companyWebsite || process.env.ORIGIN_URL || 'https://masixfoods.com'
   });
 

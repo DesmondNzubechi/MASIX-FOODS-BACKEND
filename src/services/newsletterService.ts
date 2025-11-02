@@ -223,7 +223,7 @@ export class NewsletterService {
               subject,
               message,
               htmlContent,
-              companyName: companyName || 'MasixFoods',
+              companyName: companyName || 'MASIX FOODS LTD.',
               companyWebsite: companyWebsite || process.env.ORIGIN_URL || 'https://masixfoods.com'
             });
 

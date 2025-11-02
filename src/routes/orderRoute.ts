@@ -96,6 +96,11 @@ const router = express.Router();
  */
 router.post('/', validateRequestBody(createOrderValidationRules), createOrder);
 
+// Test route to verify routing works
+router.get('/test', (req, res) => {
+  res.json({ status: 'success', message: 'Order routes are working!' });
+});
+
 // Protect all routes after this middleware
 router.use(protectedRoute);
   

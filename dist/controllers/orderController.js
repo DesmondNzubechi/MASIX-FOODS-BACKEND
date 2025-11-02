@@ -126,7 +126,7 @@ exports.createOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
         amount: totalAmount,
         currency: 'NGN',
         paymentMethod,
-        status: 'pending_payment',
+        status: 'pending', // Payment status, not order status
         paymentReference: paystackResponse.reference,
         paymentProvider: 'paystack',
         paymentProviderReference: paystackResponse.reference,
@@ -158,7 +158,7 @@ exports.createOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
     }
     // Notify admin about new order
     try {
-        yield (0, emailService_1.sendNewOrderNotification)(populatedOrder, process.env.ADMIN_EMAIL || 'admin@example.com');
+        yield (0, emailService_1.sendNewOrderNotification)(populatedOrder, process.env.ADMIN_EMAIL || 'hello@masixfoods.com');
     }
     catch (error) {
         console.error('Failed to send admin notification:', error);

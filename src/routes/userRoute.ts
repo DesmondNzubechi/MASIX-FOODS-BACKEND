@@ -4,6 +4,8 @@ import {
   validateRequestBody,
   createUserValidationRules,
   updateUserValidationRules,
+  createDeliveryAddressValidationRules,
+  updateDeliveryAddressValidationRules,
 } from "../middleware/validationMiddleware";
 import {
   createAUser,
@@ -12,6 +14,10 @@ import {
   getAUser,
   updateUser,
   updateUserProfileImage,
+  getDeliveryAddresses,
+  addDeliveryAddress,
+  updateDeliveryAddress,
+  deleteDeliveryAddress,
 } from "../controllers/userController";
 import { handleImageUpload } from "../controllers/imageUploadController";
 
@@ -185,5 +191,152 @@ router
     handleImageUpload,
     updateUserProfileImage
   );
+
+/**
+ * @swagger
+ * /api/v1/user/delivery-addresses:
+ *   get:
+ *     summary: Get user's delivery addresses
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Delivery addresses retrieved successfully
+ *       401:
+ *         description: Unauthorized
+ */
+router
+  .route("/delivery-addresses")
+  .get(protectedRoute, getDeliveryAddresses);
+
+/**
+ * @swagger
+ * /api/v1/user/delivery-addresses:
+ *   post:
+ *     summary: Add a new delivery address
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - street
+ *               - city
+ *               - state
+ *               - country
+ *               - zipCode
+ *               - phoneNumber
+ *             properties:
+ *               street:
+ *                 type: string
+ *               city:
+ *                 type: string
+ *               state:
+ *                 type: string
+ *               country:
+ *                 type: string
+ *               zipCode:
+ *                 type: string
+ *               phoneNumber:
+ *                 type: string
+ *               deliveryInstructions:
+ *                 type: string
+ *               isDefault:
+ *                 type: boolean
+ *     responses:
+ *       201:
+ *         description: Delivery address added successfully
+ *       400:
+ *         description: Validation error
+ *       401:
+ *         description: Unauthorized
+ */
+router
+  .route("/delivery-addresses")
+  .post(protectedRoute, validateRequestBody(createDeliveryAddressValidationRules), addDeliveryAddress);
+
+/**
+ * @swagger
+ * /api/v1/user/delivery-addresses/{addressId}:
+ *   patch:
+ *     summary: Update a delivery address
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: addressId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Delivery address ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               street:
+ *                 type: string
+ *               city:
+ *                 type: string
+ *               state:
+ *                 type: string
+ *               country:
+ *                 type: string
+ *               zipCode:
+ *                 type: string
+ *               phoneNumber:
+ *                 type: string
+ *               deliveryInstructions:
+ *                 type: string
+ *               isDefault:
+ *                 type: boolean
+ *     responses:
+ *       200:
+ *         description: Delivery address updated successfully
+ *       400:
+ *         description: Validation error
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: Address not found
+ */
+router
+  .route("/delivery-addresses/:addressId")
+  .patch(protectedRoute, validateRequestBody(updateDeliveryAddressValidationRules), updateDeliveryAddress);
+
+/**
+ * @swagger
+ * /api/v1/user/delivery-addresses/{addressId}:
+ *   delete:
+ *     summary: Delete a delivery address
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: addressId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Delivery address ID
+ *     responses:
+ *       200:
+ *         description: Delivery address deleted successfully
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: Address not found
+ */
+router
+  .route("/delivery-addresses/:addressId")
+  .delete(protectedRoute, deleteDeliveryAddress);
 
 export default router;

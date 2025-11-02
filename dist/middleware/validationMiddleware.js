@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateContactForm = exports.bulkContactValidationRules = exports.contactAssignmentValidationRules = exports.contactUpdateValidationRules = exports.contactFormValidationRules = exports.menuItemSearchValidationRules = exports.forgotPasswordValidationRules = exports.updateProfileValidationRules = exports.verifyPaymentValidationRules = exports.createPaymentValidationRules = exports.updateReviewValidationRules = exports.createReviewValidationRules = exports.deliveryAddressValidationRules = exports.customerInfoValidationRules = exports.orderItemValidationRules = exports.createOrderValidationRules = exports.updateOrderStatusValidationRules = exports.resetPasswordValidationRules = exports.changePasswordValidationRules = exports.updateMeValidationRules = exports.loginValidationRules = exports.registerValidationRules = exports.updateUserValidationRules = exports.createUserValidationRules = exports.userRoleValidationRules = exports.menuValidationRules = exports.validateRequestBody = void 0;
+exports.validateContactForm = exports.bulkContactValidationRules = exports.contactAssignmentValidationRules = exports.contactUpdateValidationRules = exports.contactFormValidationRules = exports.menuItemSearchValidationRules = exports.forgotPasswordValidationRules = exports.updateProfileValidationRules = exports.verifyPaymentValidationRules = exports.createPaymentValidationRules = exports.updateReviewValidationRules = exports.createReviewValidationRules = exports.deliveryAddressValidationRules = exports.customerInfoValidationRules = exports.orderItemValidationRules = exports.createOrderValidationRules = exports.updateOrderStatusValidationRules = exports.resetPasswordValidationRules = exports.changePasswordValidationRules = exports.updateMeValidationRules = exports.loginValidationRules = exports.registerValidationRules = exports.updateDeliveryAddressValidationRules = exports.createDeliveryAddressValidationRules = exports.updateUserValidationRules = exports.createUserValidationRules = exports.userRoleValidationRules = exports.menuValidationRules = exports.validateRequestBody = void 0;
 const appError_1 = require("../errors/appError");
 // Email validation function
 const isValidEmail = (email) => {
@@ -197,6 +197,27 @@ exports.updateUserValidationRules = [
     { field: 'fullName', type: 'string', minLength: 2, maxLength: 50 },
     { field: 'email', type: 'string', minLength: 5, maxLength: 100 },
 ];
+// Delivery address validation rules
+exports.createDeliveryAddressValidationRules = [
+    { field: 'street', required: true, type: 'string', minLength: 3, maxLength: 200, customMessage: 'Street address is required and must be between 3 and 200 characters' },
+    { field: 'city', required: true, type: 'string', minLength: 2, maxLength: 100, customMessage: 'City is required and must be between 2 and 100 characters' },
+    { field: 'state', required: true, type: 'string', minLength: 2, maxLength: 100, customMessage: 'State is required and must be between 2 and 100 characters' },
+    { field: 'country', required: true, type: 'string', minLength: 2, maxLength: 100, customMessage: 'Country is required and must be between 2 and 100 characters' },
+    { field: 'zipCode', required: true, type: 'string', minLength: 3, maxLength: 20, customMessage: 'Zip code is required and must be between 3 and 20 characters' },
+    { field: 'phoneNumber', required: true, type: 'string', minLength: 10, maxLength: 20, customMessage: 'Phone number is required and must be between 10 and 20 characters' },
+    { field: 'deliveryInstructions', type: 'string', maxLength: 500, customMessage: 'Delivery instructions must not exceed 500 characters' },
+    { field: 'isDefault', type: 'boolean', customMessage: 'isDefault must be a boolean value' },
+];
+exports.updateDeliveryAddressValidationRules = [
+    { field: 'street', type: 'string', minLength: 3, maxLength: 200 },
+    { field: 'city', type: 'string', minLength: 2, maxLength: 100 },
+    { field: 'state', type: 'string', minLength: 2, maxLength: 100 },
+    { field: 'country', type: 'string', minLength: 2, maxLength: 100 },
+    { field: 'zipCode', type: 'string', minLength: 3, maxLength: 20 },
+    { field: 'phoneNumber', type: 'string', minLength: 10, maxLength: 20 },
+    { field: 'deliveryInstructions', type: 'string', maxLength: 500 },
+    { field: 'isDefault', type: 'boolean' },
+];
 // Authentication validation rules
 exports.registerValidationRules = [
     { field: 'fullName', required: true, type: 'string', minLength: 2, maxLength: 50, customMessage: 'Full name is required' },
@@ -209,8 +230,9 @@ exports.loginValidationRules = [
     { field: 'password', required: true, type: 'string', minLength: 1, customMessage: 'Password is required' },
 ];
 exports.updateMeValidationRules = [
-    { field: 'newEmail', required: true, type: 'string', minLength: 5, maxLength: 100 },
-    { field: 'newFullName', required: true, type: 'string', minLength: 2, maxLength: 50 },
+    { field: 'email', required: false, type: 'string', minLength: 5, maxLength: 100, customMessage: 'Email must be between 5 and 100 characters' },
+    { field: 'fullName', required: false, type: 'string', minLength: 2, maxLength: 50, customMessage: 'Full name must be between 2 and 50 characters' },
+    { field: 'phoneNumber', required: false, type: 'string', minLength: 10, maxLength: 20, customMessage: 'Phone number must be between 10 and 20 characters' },
 ];
 // Password change validation rules
 exports.changePasswordValidationRules = [

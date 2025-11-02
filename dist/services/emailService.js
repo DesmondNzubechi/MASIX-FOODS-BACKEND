@@ -185,15 +185,16 @@ const sendContactFormConfirmation = (contact) => __awaiter(void 0, void 0, void 
         
         <div style="background: #e8f5e8; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #27ae60;">
           <h4 style="margin: 0 0 10px 0; color: #2c3e50;">Need Immediate Assistance?</h4>
-          <p style="margin: 5px 0; font-size: 14px;">📞 Call us: +1 (555) 123-4567</p>
+          <p style="margin: 5px 0; font-size: 14px;">📞 Call us: +2348037957103</p>
           <p style="margin: 5px 0; font-size: 14px;">💬 Live chat: Available 24/7 on our website</p>
-          <p style="margin: 5px 0; font-size: 14px;">📧 Email: support@masixfoods.com</p>
+          <p style="margin: 5px 0; font-size: 14px;">📧 Email: hello@masixfoods.com</p>
+          <p style="margin: 5px 0; font-size: 14px;">📞 Phone: +2348037957103</p>
         </div>
         
         <p>We appreciate your patience and look forward to helping you!</p>
         
         <p>Best regards,<br>
-        <strong>MasixFoods Customer Support Team</strong></p>
+        <strong>MASIX FOODS LTD. Customer Support Team</strong></p>
         
         <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 12px; color: #666;">
           <p>This is an automated confirmation. Please do not reply to this email.</p>
@@ -223,14 +224,14 @@ const sendContactFormConfirmation = (contact) => __awaiter(void 0, void 0, void 
     - You can track your inquiry using the reference ID above
     
     Need Immediate Assistance?
-    - Call us: +1 (555) 123-4567
+    - Call us: +2348037957103
     - Live chat: Available 24/7 on our website
-    - Email: support@masixfoods.com
+    - Email: hello@masixfoods.com
     
     We appreciate your patience and look forward to helping you!
     
     Best regards,
-    MasixFoods Customer Support Team
+    MASIX FOODS LTD. Customer Support Team
     
     ---
     This is an automated confirmation. Please do not reply to this email.
@@ -262,7 +263,7 @@ const sendOrderConfirmation = (order, user) => __awaiter(void 0, void 0, void 0,
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Order Confirmation - MasixFoods</title>
+      <title>Order Confirmation - MASIX FOODS LTD.</title>
       <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
         body { margin: 0; padding: 0; font-family: 'Poppins', Arial, sans-serif; background-color: #f8f9fa; }
@@ -313,11 +314,11 @@ const sendOrderConfirmation = (order, user) => __awaiter(void 0, void 0, void 0,
         <div class="header">
           <div class="header-content">
             <div class="success-icon">✅</div>
-            <h1 class="logo">MasixFoods</h1>
+            <h1 class="logo">MASIX FOODS LTD.</h1>
             <p class="header-subtitle">Premium Taste • Maximum Satisfaction</p>
           </div>
-        </div>
-        
+      </div>
+      
         <!-- Main Content -->
         <div class="content">
           <div class="greeting">Hello ${user.fullName || user.email}! 👋</div>
@@ -356,24 +357,24 @@ const sendOrderConfirmation = (order, user) => __awaiter(void 0, void 0, void 0,
               </div>
             </div>
             <div class="total-amount">Total: ₦${order.totalAmount.toLocaleString()}</div>
-          </div>
-          
+        </div>
+        
           <!-- Order Items -->
           <div class="order-card">
             <h3>🍽️ Your Order Items</h3>
             <table class="items-table">
-              <thead>
+            <thead>
                 <tr>
                   <th style="text-align: left;">Item</th>
                   <th style="text-align: center;">Qty</th>
                   <th style="text-align: right;">Unit Price</th>
                   <th style="text-align: right;">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${itemsList}
-              </tbody>
-              <tfoot>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemsList}
+            </tbody>
+            <tfoot>
                 <tr style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); font-weight: 700; border-top: 2px solid #e74c3c;">
                   <td colspan="3" style="padding: 20px 15px; text-align: right; font-size: 16px; color: #2c3e50;">Subtotal:</td>
                   <td style="padding: 20px 15px; text-align: right; font-size: 16px; color: #2c3e50;">₦${(order.totalAmount - (order.deliveryFee || 0)).toLocaleString()}</td>
@@ -387,24 +388,24 @@ const sendOrderConfirmation = (order, user) => __awaiter(void 0, void 0, void 0,
                 <tr style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white;">
                   <td colspan="3" style="padding: 20px 15px; text-align: right; font-size: 18px; font-weight: 700;">TOTAL:</td>
                   <td style="padding: 20px 15px; text-align: right; font-size: 18px; font-weight: 700;">₦${order.totalAmount.toLocaleString()}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-          
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        
           <!-- Delivery Information -->
           <div class="delivery-card">
             <h3>📍 ${order.orderType === 'delivery' ? 'Delivery Information' : 'Pickup Information'}</h3>
             <div class="delivery-address">
               <strong>${order.orderType === 'delivery' ? 'Delivery Address:' : 'Pickup Location:'}</strong><br>
               ${order.deliveryAddress.street}<br>
-              ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
+          ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
               ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}<br>
               <strong>Phone:</strong> ${order.deliveryAddress.phoneNumber}
               ${order.deliveryAddress.deliveryInstructions ? `<br><strong>Special Instructions:</strong> ${order.deliveryAddress.deliveryInstructions}` : ''}
             </div>
-          </div>
-          
+        </div>
+        
           <!-- Next Steps -->
           <div class="next-steps">
             <h3>What Happens Next?</h3>
@@ -414,20 +415,20 @@ const sendOrderConfirmation = (order, user) => __awaiter(void 0, void 0, void 0,
           </div>
           
           <p style="text-align: center; font-size: 16px; color: #2c3e50; margin: 30px 0;">
-            Thank you for choosing MasixFoods! We're excited to serve you delicious, authentic African cuisine. 🍽️
+            Thank you for choosing MASIX FOODS LTD.! We're excited to serve you delicious, authentic African cuisine. 🍽️
           </p>
         </div>
         
         <!-- Footer -->
         <div class="footer">
-          <h3>MasixFoods</h3>
+          <h3>MASIX FOODS LTD.</h3>
           <p style="font-size: 16px; margin: 10px 0;">Premium Taste • Maximum Satisfaction</p>
           
           <div class="contact-info">
-            <p>📧 Email: support@masixfoods.com</p>
-            <p>📞 Phone: +234 (0) 800 123 4567</p>
+            <p>📧 Email: hello@masixfoods.com</p>
+            <p>📞 Phone: +2348037957103</p>
             <p>🌐 Website: www.masixfoods.com</p>
-            <p>📍 Address: 123 Food Street, Lagos, Nigeria</p>
+            <p>📍 Address: plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria</p>
           </div>
           
           <div class="social-links">
@@ -438,7 +439,7 @@ const sendOrderConfirmation = (order, user) => __awaiter(void 0, void 0, void 0,
           </div>
           
           <div class="footer-bottom">
-            <p>© ${new Date().getFullYear()} MasixFoods. All rights reserved.</p>
+            <p>© ${new Date().getFullYear()} MASIX FOODS LTD.. All rights reserved.</p>
             <p>This email was sent to ${user.email}. If you have any questions, please contact our support team.</p>
           </div>
         </div>
@@ -447,7 +448,7 @@ const sendOrderConfirmation = (order, user) => __awaiter(void 0, void 0, void 0,
     </html>
   `;
     const text = `
-    🍽️ ORDER CONFIRMED - MasixFoods
+    🍽️ ORDER CONFIRMED - MASIX FOODS LTD.
     ================================
     
     Hello ${user.fullName || user.email}!
@@ -482,16 +483,16 @@ const sendOrderConfirmation = (order, user) => __awaiter(void 0, void 0, void 0,
     ⏰ ${order.orderType === 'delivery' ? 'Estimated delivery time: 30-45 minutes' : 'Your order will be ready for pickup in 15-20 minutes'}
     📱 You can track your order status in your account dashboard
     
-    Thank you for choosing MasixFoods! We're excited to serve you delicious, authentic African cuisine. 🍽️
+    Thank you for choosing MASIX FOODS LTD.! We're excited to serve you delicious, authentic African cuisine. 🍽️
     
     ---
-    MasixFoods - Premium Taste • Maximum Satisfaction
-    📧 Email: support@masixfoods.com
-    📞 Phone: +234 (0) 800 123 4567
+    MASIX FOODS LTD. - Premium Taste • Maximum Satisfaction
+    📧 Email: hello@masixfoods.com
+    📞 Phone: +2348037957103
     🌐 Website: www.masixfoods.com
-    📍 Address: 123 Food Street, Lagos, Nigeria
+    📍 Address: plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria
     
-    © ${new Date().getFullYear()} MasixFoods. All rights reserved.
+    © ${new Date().getFullYear()} MASIX FOODS LTD.. All rights reserved.
     This email was sent to ${user.email}. If you have any questions, please contact our support team.
   `;
     yield (0, exports.sendEmail)({
@@ -519,7 +520,7 @@ const sendOrderProcessing = (order, user) => __awaiter(void 0, void 0, void 0, f
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Order Being Prepared - MasixFoods</title>
+      <title>Order Being Prepared - MASIX FOODS LTD.</title>
       <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
         body { margin: 0; padding: 0; font-family: 'Poppins', Arial, sans-serif; background-color: #f8f9fa; }
@@ -571,10 +572,10 @@ const sendOrderProcessing = (order, user) => __awaiter(void 0, void 0, void 0, f
         <!-- Header -->
         <div class="header">
           <div class="cooking-icon">👨‍🍳</div>
-          <h1 class="logo">MasixFoods</h1>
+          <h1 class="logo">MASIX FOODS LTD.</h1>
           <p class="header-subtitle">Premium Taste • Maximum Satisfaction</p>
-        </div>
-        
+      </div>
+      
         <!-- Main Content -->
         <div class="content">
           <div class="greeting">Hello ${user.fullName || user.email}! 👋</div>
@@ -601,8 +602,8 @@ const sendOrderProcessing = (order, user) => __awaiter(void 0, void 0, void 0, f
               </div>
             </div>
             <div class="total-amount">Total: ₦${order.totalAmount.toLocaleString()}</div>
-          </div>
-          
+        </div>
+        
           <!-- Order Items -->
           <div class="order-card">
             <h3>🍽️ Your Order Items</h3>
@@ -629,23 +630,23 @@ const sendOrderProcessing = (order, user) => __awaiter(void 0, void 0, void 0, f
           </div>
           
           <p style="text-align: center; font-size: 14px; color: #2c3e50; margin: 25px 0;">
-            Thank you for choosing MasixFoods! 🍽️
+            Thank you for choosing MASIX FOODS LTD.! 🍽️
           </p>
         </div>
         
         <!-- Footer -->
         <div class="footer">
-          <h3>MasixFoods</h3>
+          <h3>MASIX FOODS LTD.</h3>
           <p style="font-size: 14px; margin: 8px 0;">Premium Taste • Maximum Satisfaction</p>
           
           <div class="contact-info">
-            <p>📧 support@masixfoods.com</p>
-            <p>📞 +234 (0) 800 123 4567</p>
+            <p>📧 hello@masixfoods.com</p>
+            <p>📞 +2348037957103</p>
             <p>🌐 www.masixfoods.com</p>
           </div>
           
           <div class="footer-bottom">
-            <p>© ${new Date().getFullYear()} MasixFoods. All rights reserved.</p>
+            <p>© ${new Date().getFullYear()} MASIX FOODS LTD.. All rights reserved.</p>
             <p>This email was sent to ${user.email}</p>
           </div>
         </div>
@@ -654,7 +655,7 @@ const sendOrderProcessing = (order, user) => __awaiter(void 0, void 0, void 0, f
     </html>
   `;
     const text = `
-    👨‍🍳 ORDER BEING PREPARED - MasixFoods
+    👨‍🍳 ORDER BEING PREPARED - MASIX FOODS LTD.
     =====================================
     
     Hello ${user.fullName || user.email}!
@@ -675,12 +676,12 @@ const sendOrderProcessing = (order, user) => __awaiter(void 0, void 0, void 0, f
     ⏰ Estimated time: 15-25 minutes
     We'll notify you when ready!
     
-    Thank you for choosing MasixFoods! 🍽️
+    Thank you for choosing MASIX FOODS LTD.! 🍽️
     
     ---
-    MasixFoods - Premium Taste • Maximum Satisfaction
-    📧 support@masixfoods.com | 📞 +234 (0) 800 123 4567
-    © ${new Date().getFullYear()} MasixFoods. All rights reserved.
+    MASIX FOODS LTD. - Premium Taste • Maximum Satisfaction
+    📧 hello@masixfoods.com | 📞 +2348037957103
+    © ${new Date().getFullYear()} MASIX FOODS LTD.. All rights reserved.
   `;
     yield (0, exports.sendEmail)({
         to: user.email,
@@ -708,7 +709,7 @@ const sendOrderShipped = (order, user) => __awaiter(void 0, void 0, void 0, func
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Order Ready - MasixFoods</title>
+      <title>Order Ready - MASIX FOODS LTD.</title>
       <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
         body { margin: 0; padding: 0; font-family: 'Poppins', Arial, sans-serif; background-color: #f8f9fa; }
@@ -759,11 +760,11 @@ const sendOrderShipped = (order, user) => __awaiter(void 0, void 0, void 0, func
         <div class="header">
           <div class="header-content">
             <div class="ready-icon">${order.orderType === 'delivery' ? '🚚' : '🏪'}</div>
-            <h1 class="logo">MasixFoods</h1>
+            <h1 class="logo">MASIX FOODS LTD.</h1>
             <p class="header-subtitle">Premium Taste • Maximum Satisfaction</p>
           </div>
-        </div>
-        
+      </div>
+      
         <!-- Main Content -->
         <div class="content">
           <div class="greeting">Hello ${user.fullName || user.email}! 👋</div>
@@ -798,8 +799,8 @@ const sendOrderShipped = (order, user) => __awaiter(void 0, void 0, void 0, func
               </div>
             </div>
             <div class="total-amount">Total: ₦${order.totalAmount.toLocaleString()}</div>
-          </div>
-          
+        </div>
+        
           <!-- Order Items -->
           <div class="order-card">
             <h3>🍽️ Your Order Items</h3>
@@ -840,13 +841,13 @@ const sendOrderShipped = (order, user) => __awaiter(void 0, void 0, void 0, func
             <div class="delivery-address">
               <strong>${order.orderType === 'delivery' ? 'Delivery Address:' : 'Pickup Location:'}</strong><br>
               ${order.deliveryAddress.street}<br>
-              ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
+          ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
               ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}<br>
               <strong>Phone:</strong> ${order.deliveryAddress.phoneNumber}
               ${order.deliveryAddress.deliveryInstructions ? `<br><strong>Special Instructions:</strong> ${order.deliveryAddress.deliveryInstructions}` : ''}
             </div>
-          </div>
-          
+        </div>
+        
           <!-- Ready Status -->
           <div class="ready-status">
             <h3>${order.orderType === 'delivery' ? '🚚 Your Order is Out for Delivery!' : '🏪 Your Order is Ready for Pickup!'}</h3>
@@ -856,20 +857,20 @@ const sendOrderShipped = (order, user) => __awaiter(void 0, void 0, void 0, func
           </div>
           
           <p style="text-align: center; font-size: 16px; color: #2c3e50; margin: 30px 0;">
-            Thank you for choosing MasixFoods! We hope you enjoy your delicious African cuisine! 🍽️
+            Thank you for choosing MASIX FOODS LTD.! We hope you enjoy your delicious African cuisine! 🍽️
           </p>
         </div>
         
         <!-- Footer -->
         <div class="footer">
-          <h3>MasixFoods</h3>
+          <h3>MASIX FOODS LTD.</h3>
           <p style="font-size: 16px; margin: 10px 0;">Premium Taste • Maximum Satisfaction</p>
           
           <div class="contact-info">
-            <p>📧 Email: support@masixfoods.com</p>
-            <p>📞 Phone: +234 (0) 800 123 4567</p>
+            <p>📧 Email: hello@masixfoods.com</p>
+            <p>📞 Phone: +2348037957103</p>
             <p>🌐 Website: www.masixfoods.com</p>
-            <p>📍 Address: 123 Food Street, Lagos, Nigeria</p>
+            <p>📍 Address: plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria</p>
           </div>
           
           <div class="social-links">
@@ -880,7 +881,7 @@ const sendOrderShipped = (order, user) => __awaiter(void 0, void 0, void 0, func
           </div>
           
           <div class="footer-bottom">
-            <p>© ${new Date().getFullYear()} MasixFoods. All rights reserved.</p>
+            <p>© ${new Date().getFullYear()} MASIX FOODS LTD.. All rights reserved.</p>
             <p>This email was sent to ${user.email}. If you have any questions, please contact our support team.</p>
           </div>
         </div>
@@ -889,7 +890,7 @@ const sendOrderShipped = (order, user) => __awaiter(void 0, void 0, void 0, func
     </html>
   `;
     const text = `
-    🍽️ ORDER READY - MasixFoods
+    🍽️ ORDER READY - MASIX FOODS LTD.
     ===========================
     
     Hello ${user.fullName || user.email}!
@@ -923,16 +924,16 @@ const sendOrderShipped = (order, user) => __awaiter(void 0, void 0, void 0, func
     ⏰ ${order.orderType === 'delivery' ? 'Estimated delivery time: 15-30 minutes' : 'Please collect within 30 minutes for best taste'}
     ${order.orderType === 'delivery' ? 'We\'ll notify you when your order is delivered!' : 'Bring a valid ID for verification.'}
     
-    Thank you for choosing MasixFoods! We hope you enjoy your delicious African cuisine! 🍽️
+    Thank you for choosing MASIX FOODS LTD.! We hope you enjoy your delicious African cuisine! 🍽️
     
     ---
-    MasixFoods - Premium Taste • Maximum Satisfaction
-    📧 Email: support@masixfoods.com
-    📞 Phone: +234 (0) 800 123 4567
+    MASIX FOODS LTD. - Premium Taste • Maximum Satisfaction
+    📧 Email: hello@masixfoods.com
+    📞 Phone: +2348037957103
     🌐 Website: www.masixfoods.com
-    📍 Address: 123 Food Street, Lagos, Nigeria
+    📍 Address: plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria
     
-    © ${new Date().getFullYear()} MasixFoods. All rights reserved.
+    © ${new Date().getFullYear()} MASIX FOODS LTD.. All rights reserved.
     This email was sent to ${user.email}. If you have any questions, please contact our support team.
   `;
     yield (0, exports.sendEmail)({
@@ -961,7 +962,7 @@ const sendOrderDelivered = (order, user) => __awaiter(void 0, void 0, void 0, fu
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Order Delivered - MasixFoods</title>
+      <title>Order Delivered - MASIX FOODS LTD.</title>
       <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
         body { margin: 0; padding: 0; font-family: 'Poppins', Arial, sans-serif; background-color: #f8f9fa; }
@@ -1016,11 +1017,11 @@ const sendOrderDelivered = (order, user) => __awaiter(void 0, void 0, void 0, fu
         <div class="header">
           <div class="header-content">
             <div class="delivered-icon">🎉</div>
-            <h1 class="logo">MasixFoods</h1>
+            <h1 class="logo">MASIX FOODS LTD.</h1>
             <p class="header-subtitle">Premium Taste • Maximum Satisfaction</p>
           </div>
-        </div>
-        
+      </div>
+      
         <!-- Main Content -->
         <div class="content">
           <div class="greeting">Hello ${user.fullName || user.email}! 👋</div>
@@ -1055,8 +1056,8 @@ const sendOrderDelivered = (order, user) => __awaiter(void 0, void 0, void 0, fu
               </div>
             </div>
             <div class="total-amount">Total: ₦${order.totalAmount.toLocaleString()}</div>
-          </div>
-          
+        </div>
+        
           <!-- Order Items -->
           <div class="order-card">
             <h3>🍽️ Your Delivered Items</h3>
@@ -1097,13 +1098,13 @@ const sendOrderDelivered = (order, user) => __awaiter(void 0, void 0, void 0, fu
             <div class="delivery-address">
               <strong>Delivered to:</strong><br>
               ${order.deliveryAddress.street}<br>
-              ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
+          ${order.deliveryAddress.city}, ${order.deliveryAddress.state}<br>
               ${order.deliveryAddress.country} ${order.deliveryAddress.zipCode}<br>
               <strong>Phone:</strong> ${order.deliveryAddress.phoneNumber}
               ${order.deliveryAddress.deliveryInstructions ? `<br><strong>Special Instructions:</strong> ${order.deliveryAddress.deliveryInstructions}` : ''}
             </div>
-          </div>
-          
+        </div>
+        
           <!-- Delivered Status -->
           <div class="delivered-status">
             <h3>🎉 Your Order Has Been Delivered!</h3>
@@ -1123,20 +1124,20 @@ const sendOrderDelivered = (order, user) => __awaiter(void 0, void 0, void 0, fu
           </div>
           
           <p style="text-align: center; font-size: 16px; color: #2c3e50; margin: 30px 0;">
-            Thank you for choosing MasixFoods! We hope you enjoyed your delicious African cuisine! 🍽️
+            Thank you for choosing MASIX FOODS LTD.! We hope you enjoyed your delicious African cuisine! 🍽️
           </p>
         </div>
         
         <!-- Footer -->
         <div class="footer">
-          <h3>MasixFoods</h3>
+          <h3>MASIX FOODS LTD.</h3>
           <p style="font-size: 16px; margin: 10px 0;">Premium Taste • Maximum Satisfaction</p>
           
           <div class="contact-info">
-            <p>📧 Email: support@masixfoods.com</p>
-            <p>📞 Phone: +234 (0) 800 123 4567</p>
+            <p>📧 Email: hello@masixfoods.com</p>
+            <p>📞 Phone: +2348037957103</p>
             <p>🌐 Website: www.masixfoods.com</p>
-            <p>📍 Address: 123 Food Street, Lagos, Nigeria</p>
+            <p>📍 Address: plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria</p>
           </div>
           
           <div class="social-links">
@@ -1147,7 +1148,7 @@ const sendOrderDelivered = (order, user) => __awaiter(void 0, void 0, void 0, fu
           </div>
           
           <div class="footer-bottom">
-            <p>© ${new Date().getFullYear()} MasixFoods. All rights reserved.</p>
+            <p>© ${new Date().getFullYear()} MASIX FOODS LTD.. All rights reserved.</p>
             <p>This email was sent to ${user.email}. If you have any questions, please contact our support team.</p>
           </div>
         </div>
@@ -1156,7 +1157,7 @@ const sendOrderDelivered = (order, user) => __awaiter(void 0, void 0, void 0, fu
     </html>
   `;
     const text = `
-    🎉 ORDER DELIVERED - MasixFoods
+    🎉 ORDER DELIVERED - MASIX FOODS LTD.
     ===============================
     
     Hello ${user.fullName || user.email}!
@@ -1194,16 +1195,16 @@ const sendOrderDelivered = (order, user) => __awaiter(void 0, void 0, void 0, fu
     We'd love to hear about your dining experience!
     Rate your order and help us improve our service
     
-    Thank you for choosing MasixFoods! We hope you enjoyed your delicious African cuisine! 🍽️
+    Thank you for choosing MASIX FOODS LTD.! We hope you enjoyed your delicious African cuisine! 🍽️
     
     ---
-    MasixFoods - Premium Taste • Maximum Satisfaction
-    📧 Email: support@masixfoods.com
-    📞 Phone: +234 (0) 800 123 4567
+    MASIX FOODS LTD. - Premium Taste • Maximum Satisfaction
+    📧 Email: hello@masixfoods.com
+    📞 Phone: +2348037957103
     🌐 Website: www.masixfoods.com
-    📍 Address: 123 Food Street, Lagos, Nigeria
+    📍 Address: plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria
     
-    © ${new Date().getFullYear()} MasixFoods. All rights reserved.
+    © ${new Date().getFullYear()} MASIX FOODS LTD.. All rights reserved.
     This email was sent to ${user.email}. If you have any questions, please contact our support team.
   `;
     yield (0, exports.sendEmail)({
@@ -1250,7 +1251,7 @@ const sendOrderCancelled = (order, user) => __awaiter(void 0, void 0, void 0, fu
         <p>We hope to see you shop with us again soon!</p>
         
         <p>Best regards,<br>
-        <strong>MasixFoods Team</strong></p>
+        <strong>MASIX FOODS LTD. Team</strong></p>
       </div>
     </body>
     </html>
@@ -1273,7 +1274,7 @@ const sendOrderCancelled = (order, user) => __awaiter(void 0, void 0, void 0, fu
     We hope to see you shop with us again soon!
     
     Best regards,
-    MasixFoods Team
+    MASIX FOODS LTD. Team
   `;
     yield (0, exports.sendEmail)({
         to: user.email,
@@ -1301,7 +1302,7 @@ const sendOrderPending = (order, user) => __awaiter(void 0, void 0, void 0, func
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Order Pending - MasixFoods</title>
+      <title>Order Pending - MASIX FOODS LTD.</title>
       <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
         body { margin: 0; padding: 0; font-family: 'Poppins', Arial, sans-serif; background-color: #f8f9fa; }
@@ -1353,9 +1354,9 @@ const sendOrderPending = (order, user) => __awaiter(void 0, void 0, void 0, func
         <div class="header">
           <div class="header-content">
             <div class="pending-icon">⏳</div>
-            <h1 class="logo">MasixFoods</h1>
+            <h1 class="logo">MASIX FOODS LTD.</h1>
             <p class="header-subtitle">Premium Taste • Maximum Satisfaction</p>
-          </div>
+      </div>
         </div>
         
         <!-- Main Content -->
@@ -1461,14 +1462,14 @@ const sendOrderPending = (order, user) => __awaiter(void 0, void 0, void 0, func
         
         <!-- Footer -->
         <div class="footer">
-          <h3>MasixFoods</h3>
+          <h3>MASIX FOODS LTD.</h3>
           <p style="font-size: 16px; margin: 10px 0;">Premium Taste • Maximum Satisfaction</p>
           
           <div class="contact-info">
-            <p>📧 Email: support@masixfoods.com</p>
-            <p>📞 Phone: +234 (0) 800 123 4567</p>
+            <p>📧 Email: hello@masixfoods.com</p>
+            <p>📞 Phone: +2348037957103</p>
             <p>🌐 Website: www.masixfoods.com</p>
-            <p>📍 Address: 123 Food Street, Lagos, Nigeria</p>
+            <p>📍 Address: plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria</p>
           </div>
           
           <div class="social-links">
@@ -1479,7 +1480,7 @@ const sendOrderPending = (order, user) => __awaiter(void 0, void 0, void 0, func
           </div>
           
           <div class="footer-bottom">
-            <p>© ${new Date().getFullYear()} MasixFoods. All rights reserved.</p>
+            <p>© ${new Date().getFullYear()} MASIX FOODS LTD.. All rights reserved.</p>
             <p>This email was sent to ${user.email}. If you have any questions, please contact our support team.</p>
           </div>
         </div>
@@ -1488,7 +1489,7 @@ const sendOrderPending = (order, user) => __awaiter(void 0, void 0, void 0, func
     </html>
   `;
     const text = `
-    ⏳ ORDER PENDING - MasixFoods
+    ⏳ ORDER PENDING - MASIX FOODS LTD.
     =============================
     
     Hello ${user.fullName || user.email}!
@@ -1526,13 +1527,13 @@ const sendOrderPending = (order, user) => __awaiter(void 0, void 0, void 0, func
     We're excited to serve you delicious, authentic African cuisine! Complete your payment to get started. 🍽️
     
     ---
-    MasixFoods - Premium Taste • Maximum Satisfaction
-    📧 Email: support@masixfoods.com
-    📞 Phone: +234 (0) 800 123 4567
+    MASIX FOODS LTD. - Premium Taste • Maximum Satisfaction
+    📧 Email: hello@masixfoods.com
+    📞 Phone: +2348037957103
     🌐 Website: www.masixfoods.com
-    📍 Address: 123 Food Street, Lagos, Nigeria
+    📍 Address: plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria
     
-    © ${new Date().getFullYear()} MasixFoods. All rights reserved.
+    © ${new Date().getFullYear()} MASIX FOODS LTD.. All rights reserved.
     This email was sent to ${user.email}. If you have any questions, please contact our support team.
   `;
     yield (0, exports.sendEmail)({
@@ -1565,7 +1566,7 @@ const sendNewOrderNotification = (order, adminEmail) => __awaiter(void 0, void 0
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>New Order - MasixFoods Admin</title>
+      <title>New Order - MASIX FOODS LTD. Admin</title>
       <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
         body { margin: 0; padding: 0; font-family: 'Poppins', Arial, sans-serif; background-color: #f8f9fa; }
@@ -1620,7 +1621,7 @@ const sendNewOrderNotification = (order, adminEmail) => __awaiter(void 0, void 0
         <div class="header">
           <div class="header-content">
             <div class="alert-icon">🆕</div>
-            <h1 class="logo">MasixFoods Admin</h1>
+            <h1 class="logo">MASIX FOODS LTD. Admin</h1>
             <p class="header-subtitle">Order Management System</p>
           </div>
         </div>
@@ -1756,19 +1757,19 @@ const sendNewOrderNotification = (order, adminEmail) => __awaiter(void 0, void 0
         
         <!-- Footer -->
         <div class="footer">
-          <h3>MasixFoods Admin Panel</h3>
+          <h3>MASIX FOODS LTD. Admin Panel</h3>
           <p style="font-size: 14px; margin: 10px 0;">Order Management System</p>
           
           <div class="contact-info">
             <p>📧 Admin Email: ${adminEmail}</p>
-            <p>📞 Support: +234 (0) 800 123 4567</p>
+            <p>📞 Support: +2348037957103</p>
             <p>🌐 Admin Panel: admin.masixfoods.com</p>
             <p>⏰ Order received: ${new Date().toLocaleString()}</p>
           </div>
           
           <div class="footer-bottom">
-            <p>© ${new Date().getFullYear()} MasixFoods. All rights reserved.</p>
-            <p>This is an automated notification from the MasixFoods order management system.</p>
+            <p>© ${new Date().getFullYear()} MASIX FOODS LTD.. All rights reserved.</p>
+            <p>This is an automated notification from the MASIX FOODS LTD. order management system.</p>
           </div>
         </div>
       </div>
@@ -1776,7 +1777,7 @@ const sendNewOrderNotification = (order, adminEmail) => __awaiter(void 0, void 0
     </html>
   `;
     const text = `
-    🆕 NEW ORDER RECEIVED - MasixFoods Admin
+    🆕 NEW ORDER RECEIVED - MASIX FOODS LTD. Admin
     ========================================
     
     ⚡ IMMEDIATE ACTION REQUIRED - Please process this order immediately!
@@ -1819,14 +1820,14 @@ const sendNewOrderNotification = (order, adminEmail) => __awaiter(void 0, void 0
     Please update the order status in the admin panel as soon as possible
     
     ---
-    MasixFoods Admin Panel - Order Management System
+    MASIX FOODS LTD. Admin Panel - Order Management System
     📧 Admin Email: ${adminEmail}
-    📞 Support: +234 (0) 800 123 4567
+    📞 Support: +2348037957103
     🌐 Admin Panel: admin.masixfoods.com
     ⏰ Order received: ${new Date().toLocaleString()}
     
-    © ${new Date().getFullYear()} MasixFoods. All rights reserved.
-    This is an automated notification from the MasixFoods order management system.
+    © ${new Date().getFullYear()} MASIX FOODS LTD.. All rights reserved.
+    This is an automated notification from the MASIX FOODS LTD. order management system.
   `;
     yield (0, exports.sendEmail)({
         to: adminEmail,
@@ -1838,7 +1839,7 @@ const sendNewOrderNotification = (order, adminEmail) => __awaiter(void 0, void 0
 exports.sendNewOrderNotification = sendNewOrderNotification;
 // Professional Newsletter/Bulk Email Template
 const sendProfessionalNewsletter = (subscriber, newsletterData) => __awaiter(void 0, void 0, void 0, function* () {
-    const { subject, message, htmlContent, companyName = 'MasixFoods', companyWebsite = 'https://masixfoods.com' } = newsletterData;
+    const { subject, message, htmlContent, companyName = 'MASIX FOODS LTD.', companyWebsite = 'https://masixfoods.com' } = newsletterData;
     const professionalHtml = `
     <!DOCTYPE html>
     <html lang="en">
@@ -2018,7 +2019,7 @@ const sendProfessionalNewsletter = (subscriber, newsletterData) => __awaiter(voi
           </div>
           
           <p>Contact us: support@${companyWebsite.replace('https://', '').replace('http://', '')}</p>
-          <p>Phone: +1 (555) 123-4567</p>
+          <p>Phone: +2348037957103</p>
           
           <div class="unsubscribe">
             <p>
@@ -2051,7 +2052,7 @@ const sendProfessionalNewsletter = (subscriber, newsletterData) => __awaiter(voi
     
     Contact us:
     Email: support@${companyWebsite.replace('https://', '').replace('http://', '')}
-    Phone: +1 (555) 123-4567
+    Phone: +2348037957103
     
     Social Media:
     Facebook, Twitter, Instagram, LinkedIn
@@ -2073,7 +2074,7 @@ const sendProfessionalNewsletter = (subscriber, newsletterData) => __awaiter(voi
 exports.sendProfessionalNewsletter = sendProfessionalNewsletter;
 // Send order ready for pickup email
 const sendOrderReadyForPickup = (order, user) => __awaiter(void 0, void 0, void 0, function* () {
-    const companyName = process.env.COMPANY_NAME || 'Masixfoods';
+    const companyName = process.env.COMPANY_NAME || 'MASIX FOODS LTD.';
     const companyWebsite = process.env.COMPANY_WEBSITE || 'https://masixfoods.com';
     const subject = `Your order is ready for pickup - Order #${order._id}`;
     const html = `
@@ -2123,7 +2124,7 @@ const sendOrderReadyForPickup = (order, user) => __awaiter(void 0, void 0, void 
 exports.sendOrderReadyForPickup = sendOrderReadyForPickup;
 // Send order ready for delivery email
 const sendOrderReadyForDelivery = (order, user) => __awaiter(void 0, void 0, void 0, function* () {
-    const companyName = process.env.COMPANY_NAME || 'Masixfoods';
+    const companyName = process.env.COMPANY_NAME || 'MASIX FOODS LTD.';
     const companyWebsite = process.env.COMPANY_WEBSITE || 'https://masixfoods.com';
     const subject = `Your order is ready for delivery - Order #${order._id}`;
     const html = `
@@ -2174,7 +2175,7 @@ const sendOrderReadyForDelivery = (order, user) => __awaiter(void 0, void 0, voi
 exports.sendOrderReadyForDelivery = sendOrderReadyForDelivery;
 // Send order picked up email
 const sendOrderPickedUp = (order, user) => __awaiter(void 0, void 0, void 0, function* () {
-    const companyName = process.env.COMPANY_NAME || 'Masixfoods';
+    const companyName = process.env.COMPANY_NAME || 'MASIX FOODS LTD.';
     const companyWebsite = process.env.COMPANY_WEBSITE || 'https://masixfoods.com';
     const subject = `Order picked up successfully - Order #${order._id}`;
     const html = `

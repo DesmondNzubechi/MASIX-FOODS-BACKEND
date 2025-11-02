@@ -182,69 +182,191 @@ export const updateMenuItem = catchAsync(async (req: Request, res: Response) => 
     return AppResponse(res, 400, "error", "Invalid menuItem ID", null);
   }
 
+  const menuItem = await Menu.findById(req.params.id);
+
+  if (!menuItem) {
+    return AppResponse(res, 404, "error", "Menu item not found", null);
+  }
+
   const {
     name,
     description,
     price,
     category,
-    images,
+    images, // URLs provided in body
+    imagesToRemove, // Array of image URLs to remove
     stock,
     featured,
     discount,
+    keepExistingImages, // Flag to keep existing images when adding new ones
   } = req.body;
 
-  // Validate that images are provided and are URLs if they are being updated
-  if (images !== undefined) {
-    if (!Array.isArray(images) || images.length === 0) {
-      return AppResponse(
-        res,
-        400,
-        "error",
-        "At least one menuItem image is required",
-        null
-      );
-    }
+  const files = req.files as Express.Multer.File[];
 
-    // Validate that all images are valid URLs
-    const isValidUrl = (url: string) => {
-      try {
-        new URL(url);
-        return true;
-      } catch {
-        return false;
+  try {
+    let finalImages = [...menuItem.images]; // Start with existing images
+
+    // Handle removal of specific images
+    if (imagesToRemove && Array.isArray(imagesToRemove) && imagesToRemove.length > 0) {
+      // Validate that all images to remove are valid URLs
+      const isValidUrl = (url: string) => {
+        try {
+          new URL(url);
+          return true;
+        } catch {
+          return false;
+        }
+      };
+
+      if (!imagesToRemove.every((img) => isValidUrl(img))) {
+        return AppResponse(
+          res,
+          400,
+          "error",
+          "All images to remove must be valid URLs",
+          null
+        );
       }
-    };
 
-    if (!images.every((img) => isValidUrl(img))) {
+      // Remove specified images
+      finalImages = finalImages.filter((img) => !imagesToRemove.includes(img));
+
+      // Delete removed images from Cloudinary
+      try {
+        await deleteImagesFromCloudinary(imagesToRemove);
+      } catch (deleteError) {
+        console.error("Failed to delete images from Cloudinary:", deleteError);
+        // Continue with update even if Cloudinary deletion fails
+      }
+    }
+
+    // Handle new file uploads
+    if (files && files.length > 0) {
+      try {
+        const uploadedUrls = await uploadImagesToCloudinary(files, "menu");
+
+        if (keepExistingImages === "true" || keepExistingImages === true) {
+          // Add new images to existing ones
+          finalImages = [...finalImages, ...uploadedUrls];
+        } else {
+          // Replace all existing images with new ones
+          // Delete old images from Cloudinary
+          if (finalImages.length > 0) {
+            try {
+              await deleteImagesFromCloudinary(finalImages);
+            } catch (deleteError) {
+              console.error("Failed to delete old images from Cloudinary:", deleteError);
+            }
+          }
+          finalImages = uploadedUrls;
+        }
+      } catch (uploadError) {
+        return AppResponse(
+          res,
+          500, 
+          "error",
+          "Failed to upload images to Cloudinary",
+          null
+        );
+      }
+    }
+
+    // Handle URL-based image updates (when images are provided as URLs in body)
+    if (images !== undefined) {
+      if (!Array.isArray(images)) {
+        return AppResponse(
+          res,
+          400,
+          "error",
+          "Images must be an array",
+          null
+        );
+      }
+
+      // Validate that all images are valid URLs
+      const isValidUrl = (url: string) => {
+        try {
+          new URL(url);
+          return true;
+        } catch {
+          return false;
+        }
+      };
+
+      if (images.length > 0 && !images.every((img) => isValidUrl(img))) {
+        return AppResponse(
+          res,
+          400,
+          "error",
+          "All images must be valid URLs",
+          null
+        );
+      }
+
+      // Get list of images that were explicitly removed (to prevent re-adding them)
+      const removedImageUrls = (imagesToRemove && Array.isArray(imagesToRemove)) ? imagesToRemove : [];
+
+      // If images array is provided, it replaces all existing images (unless keepExistingImages is true)
+      if (keepExistingImages === "true" || keepExistingImages === true) {
+        // Merge URLs with existing images (avoid duplicates and don't re-add removed images)
+        const newUrls = images.filter((url) => 
+          !finalImages.includes(url) && !removedImageUrls.includes(url)
+        );
+        finalImages = [...finalImages, ...newUrls];
+      } else {
+        // Replace all images with provided URLs
+        // Delete old images from Cloudinary (only Cloudinary URLs that aren't being kept)
+        const cloudinaryUrlsToDelete = finalImages.filter((url) => 
+          (url.includes('cloudinary.com') || url.includes('res.cloudinary.com')) &&
+          !images.includes(url) // Don't delete images that are in the new list
+        );
+        if (cloudinaryUrlsToDelete.length > 0) {
+          try {
+            await deleteImagesFromCloudinary(cloudinaryUrlsToDelete);
+          } catch (deleteError) {
+            console.error("Failed to delete old images from Cloudinary:", deleteError);
+          }
+        }
+        // Set final images to the provided URLs (imagesToRemove already handled above)
+        finalImages = images.length > 0 ? images : [];
+      }
+    }
+
+    // Ensure at least one image exists
+    if (finalImages.length === 0) {
       return AppResponse(
         res,
         400,
         "error",
-        "All images must be valid URLs",
+        "At least one menu item image is required",
         null
       );
     }
-  }
 
-  const menuItem = await Menu.findByIdAndUpdate(
+    // Prepare update data (only include fields that are provided)
+    const updateData: any = {};
+
+    if (name !== undefined) updateData.name = name;
+    if (description !== undefined) updateData.description = description;
+    if (price !== undefined) updateData.price = price;
+    if (category !== undefined) updateData.category = category;
+    if (stock !== undefined) updateData.stock = stock;
+    if (featured !== undefined) updateData.featured = featured;
+    if (discount !== undefined) updateData.discount = discount;
+    
+    // Always update images
+    updateData.images = finalImages;
+
+    const updatedMenuItem = await Menu.findByIdAndUpdate(
     req.params.id,
-    {
-      name,
-      description,
-      price,
-      category,
-      images,
-      stock,
-      featured,
-      discount,
-    },
+      updateData,
     {
       new: true,
       runValidators: true,
     }
   );
 
-  if (!menuItem) {
+    if (!updatedMenuItem) {
     return AppResponse(res, 404, "error", "Menu item not found", null);
   }
 
@@ -252,9 +374,19 @@ export const updateMenuItem = catchAsync(async (req: Request, res: Response) => 
     res,
     200,
     "success",
-    "Menu updated successfully",
-    menuItem
-  );
+      "Menu item updated successfully",
+      updatedMenuItem
+    );
+  } catch (error: any) {
+    console.error("Error updating menu item:", error);
+    return AppResponse(
+      res,
+      500,
+      "error",
+      error.message || "Failed to update menu item",
+      null
+    );
+  }
 });
 
 // @desc    Delete menuItem

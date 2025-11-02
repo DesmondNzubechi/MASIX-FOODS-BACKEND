@@ -309,7 +309,7 @@ router.post('/unsubscribe', unsubscribeFromNewsletter);
  *         description: Internal server error
  */
 router.get('/subscribers', protectedRoute, restrictedRoute(['admin', 'super-admin']), getAllSubscribers);
- 
+  
 /**
  * @swagger
  * /api/v1/newsletter/stats:
@@ -385,7 +385,7 @@ router.get('/stats', protectedRoute, restrictedRoute(['admin', 'super-admin']), 
  *         description: Internal server error
  */
 router.post('/bulk-email', protectedRoute, restrictedRoute(['admin', 'super-admin']), sendBulkEmail);
-
+ 
 /**
  * @swagger
  * /api/v1/newsletter/subscribers/tags:

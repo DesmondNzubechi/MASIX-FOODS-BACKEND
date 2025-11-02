@@ -83,6 +83,10 @@ const router = express_1.default.Router();
  *         description: Order created successfully
  */
 router.post('/', (0, validationMiddleware_1.validateRequestBody)(validationMiddleware_1.createOrderValidationRules), orderController_1.createOrder);
+// Test route to verify routing works
+router.get('/test', (req, res) => {
+    res.json({ status: 'success', message: 'Order routes are working!' });
+});
 // Protect all routes after this middleware
 router.use(authController_1.protectedRoute);
 /**

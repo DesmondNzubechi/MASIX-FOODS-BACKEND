@@ -73,7 +73,7 @@ export const createShipment = async (
         You can track your package using the tracking number above.
         
         Best regards,
-        MasixFoods Team
+        MASIX FOODS LTD. Team
       `,
     });
 

@@ -35,7 +35,7 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
   );
   const totalAmount = itemsTotal + (deliveryFee || 0);
   
-  
+   
   // Check if user is authenticated
   const token = req.cookies.jwt;
   let user = null;
@@ -123,7 +123,7 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
     orderType,
     paymentMethod,
     deliveryFee: deliveryFee || 0,
-    status: 'pending_payment',
+    status: 'pending_payment', 
     paymentReference: paystackResponse.reference,
   };
 
@@ -149,7 +149,7 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
     amount: totalAmount,
     currency: 'NGN',
     paymentMethod,
-    status: 'pending_payment',
+    status: 'pending', // Payment status, not order status
     paymentReference: paystackResponse.reference,
     paymentProvider: 'paystack',
     paymentProviderReference: paystackResponse.reference,
@@ -187,14 +187,14 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
 
   // Notify admin about new order
   try {
-    await sendNewOrderNotification(populatedOrder!, process.env.ADMIN_EMAIL || 'admin@example.com');
+    await sendNewOrderNotification(populatedOrder!, process.env.ADMIN_EMAIL || 'hello@masixfoods.com');
   } catch (error) {
     console.error('Failed to send admin notification:', error);
   }
 
   // Send order pending email (not confirmation - that comes after payment)
   try {
-    if (user) {
+    if (user) { 
       await sendOrderPending(populatedOrder!, user);
     } else {
       // For unauthenticated users, send email to customer info
@@ -204,7 +204,7 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
     console.error('Failed to send order pending email:', error);
   }
 
-  res.status(201).json({
+  res.status(201).json({ 
     status: 'success',
     data: {
       order,

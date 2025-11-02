@@ -12,6 +12,7 @@ import {
   getTopMenuItems,
   getFeaturedMenuItems,
   createMenuItemWithImages,
+  updateMenuItem,
   updateMenuItemWithImages,
   deleteMenuItemImages,
   publishMenuItem,
@@ -290,7 +291,7 @@ router.route("/:id").get(getMenuItem);
  * @swagger
  * /api/v1/menu/{id}:
  *   patch:
- *     summary: Update a menu item with image uploads
+ *     summary: Update a menu item (supports comprehensive image management)
  *     tags: [Menu Items]
  *     security:
  *       - bearerAuth: []
@@ -310,37 +311,43 @@ router.route("/:id").get(getMenuItem);
  *             properties:
  *               name:
  *                 type: string
- *                 description: Name of the product
+ *                 description: Name of the menu item
  *               description:
  *                 type: string
- *                 description: Detailed description of the product
+ *                 description: Detailed description of the menu item
  *               price:
  *                 type: number
- *                 description: Price of the product
+ *                 description: Price of the menu item
  *               category:
  *                 type: string
- *                 description: Category of the product
+ *                 description: Category of the menu item
  *               stock:
  *                 type: number
  *                 description: Available stock quantity
  *               featured:
  *                 type: boolean
- *                 description: Whether the product is featured
+ *                 description: Whether the menu item is featured
  *               discount:
  *                 type: number
  *                 description: Discount percentage
- *               keepExistingImages:
- *                 type: string
- *                 description: "'true' to keep existing images, 'false' to replace all"
  *               images:
  *                 type: array
  *                 items:
  *                   type: string
  *                   format: binary
- *                 description: New menu item images (max 10 files, 5MB each)
+ *                 description: New images to upload (file uploads in multipart/form-data) OR provide image URLs array in JSON body
+ *               imagesToRemove:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                 description: Array of image URLs to remove
+ *               keepExistingImages:
+ *                 type: string
+ *                 enum: [true, false, "true", "false"]
+ *                 description: Set to "true" to keep existing images when adding new ones. Set to "false" or omit to replace all images
  *     responses:
  *       200:
- *         description: Menu item updated successfully with images
+ *         description: Menu item updated successfully
  *       400:
  *         description: Bad request - validation error
  *       401:
@@ -356,7 +363,7 @@ router
     protectedRoute, 
     restrictedRoute(["admin"]), 
     handleImageUpload,
-            updateMenuItemWithImages
+    updateMenuItem
   );
  
 /**

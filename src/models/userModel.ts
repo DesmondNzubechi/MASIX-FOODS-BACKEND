@@ -24,7 +24,7 @@ const userSchema = new Schema<userType>({
     type: String,
     required: true,
     enum: ["admin", "user", "super-admin"],
-    default: "admin",
+    default: "user",
   },
   password: {
     type: String,
@@ -33,11 +33,13 @@ const userSchema = new Schema<userType>({
   confirmPassword: {
     type: String,
     required: [function(this: any) {
-      // Only require confirmPassword if password is set and googleId is not set (local signup)
-      return !!this.password && !this.googleId;
+      // Only require confirmPassword for new documents (user creation) when password is set and googleId is not set
+      return this.isNew && !!this.password && !this.googleId;
     }, "Kindly confirm your password"],
     validate: {
       validator: function (confirmP: string) {
+        // Only validate if confirmPassword is provided and password exists
+        if (!confirmP || !this.password) return true;
         return confirmP === this.password;
       },
       message: "Password and confirm password must be the same.",
@@ -100,7 +102,7 @@ const userSchema = new Schema<userType>({
       type: String,
     },
   }],
-}, {
+}, { 
   timestamps: true,
 });
 

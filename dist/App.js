@@ -63,9 +63,9 @@ const swaggerOptions = {
     swaggerDefinition: {
         openapi: "3.0.0",
         info: {
-            title: "Masixfoods API",
+            title: "MASIX FOODS LTD. API",
             version: "1.0.0",
-            description: "API for Masixfoods restaurant ordering system",
+            description: "API for MASIX FOODS LTD. restaurant ordering system",
         },
         servers: [
             {
@@ -354,7 +354,7 @@ const swaggerDocs = (0, swagger_jsdoc_1.default)(swaggerOptions);
 app.use('/api-docs', swagger_ui_express_1.default.serve, swagger_ui_express_1.default.setup(swaggerDocs));
 // Routes
 app.get("/", (req, res) => {
-    res.send("Masixfoods API IS WORKING");
+    res.send("MASIX FOODS LTD. API IS WORKING");
 });
 app.use("/api/v1/auth", authRoute_1.default);
 app.use("/api/v1/user", userRoute_1.default);

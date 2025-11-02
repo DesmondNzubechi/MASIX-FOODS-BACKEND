@@ -131,7 +131,7 @@ const sendEmail = (options) => __awaiter(void 0, void 0, void 0, function* () {
               <!-- Header Section with Logo and Company Name -->
               <div class="header">
                 <div class="icon">🛍️</div>
-                <h1>MasixFoods</h1>
+                <h1>MASIX FOODS LTD.</h1>
               </div>
               <!-- Main Content Area -->
               <div class="content">
@@ -143,8 +143,8 @@ const sendEmail = (options) => __awaiter(void 0, void 0, void 0, function* () {
               </div>
               <!-- Footer Section -->
               <div class="footer">
-                <p>MasixFoods | Enugu, Nigeria | support@masixfoods.com</p>
-                <p>&copy; 2024 MasixFoods. All rights reserved.</p>
+                <p>MASIX FOODS LTD. | plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria | support@masixfoods.com</p>
+                <p>&copy; ${new Date().getFullYear()} MASIX FOODS LTD. All rights reserved.</p>
               </div>
             </div>
           </body>

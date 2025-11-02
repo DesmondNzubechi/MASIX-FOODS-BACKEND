@@ -58,7 +58,7 @@ const createShipment = (orderId, shippingAddress, shippingMethod, user) => __awa
         You can track your package using the tracking number above.
         
         Best regards,
-        MasixFoods Team
+        MASIX FOODS LTD. Team
       `,
         });
         return {

@@ -67,7 +67,7 @@ exports.registerUser = (0, catchAsync_1.default)((req, res, next) => __awaiter(v
         phoneNumber
     });
     const verificationCode = yield (0, emailVerificationCode_1.generatEmailVerificationCode)();
-    const verificationMessage = "Thank you for signing up for The Uevent! To start booking your favorite events, please verify your email using the verification code below. Note: This code will expire in 30 minutes.";
+    const verificationMessage = "Thank you for signing up for MASIX FOODS LTD.! Please verify your email using the verification code below. Note: This code will expire in 30 minutes.";
     user.emailVerificationCode = verificationCode;
     user.emailVerificationCodeExpires = Date.now() + 30 * 60 * 1000;
     yield user.save({
@@ -96,7 +96,7 @@ exports.loginUser = (0, catchAsync_1.default)((req, res, next) => __awaiter(void
     const hasGoogleAccount = user.googleId ? true : false;
     if (!user.emailVerified) {
         const verificationCode = yield (0, emailVerificationCode_1.generatEmailVerificationCode)();
-        const verificationMessage = "You haven't verified your email since signing up at MasixFoods. Please verify your email using the code below to start ordering. Note, the code expires in 30 minutes.";
+        const verificationMessage = "You haven't verified your email since signing up at MASIX FOODS LTD. Please verify your email using the code below to start ordering. Note, the code expires in 30 minutes.";
         user.emailVerificationCode = verificationCode;
         user.emailVerificationCodeExpires = Date.now() + 30 * 60 * 1000;
         yield user.save({ validateBeforeSave: false });
@@ -203,15 +203,39 @@ exports.updateMe = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 
     if (!user) {
         return next(new appError_1.AppError("Could not find user with this token. please login again.", 404));
     }
-    const { newEmail, newFullName } = req.body;
-    if (!newEmail || !newFullName) {
-        return next(new appError_1.AppError("Kindly provide the required field", 400));
+    const { email, fullName, phoneNumber } = req.body;
+    // Check if at least one field is provided
+    if (!email && !fullName && !phoneNumber) {
+        return next(new appError_1.AppError("Please provide at least one field to update (email, fullName, or phoneNumber)", 400));
     }
-    const updateUser = yield userModel_1.default.findByIdAndUpdate(user.id, { newEmail, newFullName }, {
+    // Explicitly exclude password-related fields from updates
+    if (req.body.password || req.body.confirmPassword) {
+        return next(new appError_1.AppError("This is not the route for updating password. Use /auth/changePassword instead.", 400));
+    }
+    // Prepare update object with only provided fields
+    const updateData = {};
+    if (email) {
+        // Check if email is different from current email
+        if (email !== user.email) {
+            // Check if new email already exists
+            const emailExists = yield userModel_1.default.findOne({ email });
+            if (emailExists) {
+                return next(new appError_1.AppError("This email is already in use by another account", 400));
+            }
+        }
+        updateData.email = email;
+    }
+    if (fullName) {
+        updateData.fullName = fullName;
+    }
+    if (phoneNumber !== undefined) {
+        updateData.phoneNumber = phoneNumber;
+    }
+    const updateUser = yield userModel_1.default.findByIdAndUpdate(user.id, updateData, {
         runValidators: true,
         new: true,
     });
-    if (!exports.updateMe) {
+    if (!updateUser) {
         return next(new appError_1.AppError("Could not update user info. Please try again", 400));
     }
     return (0, appResponse_1.AppResponse)(res, 200, "success", "User information successfully updated.", updateUser);
@@ -383,42 +407,6 @@ exports.logoutUser = (0, catchAsync_1.default)((req, res, next) => __awaiter(voi
         message: "Logout successful",
     });
 }));
-// export const googleOAuthSuccess = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-//   const user = req.user as any;
-//   if (!user) {
-//     return next(new AppError('Authentication failed', 401));
-//   }
-//   // Check if this is a new user or existing user
-//   const isNewUser = !user.createdAt || (Date.now() - new Date(user.createdAt).getTime()) < 60000; // Within 1 minute
-//   const token = await signInToken(user._id);
-//   const theCookieOptions: CookieOptions = {
-//     expires: new Date(
-//       Date.now() + parseInt(JWT_COOKIE_EXPIRES, 10) * 24 * 60 * 60 * 1000
-//     ),
-//     httpOnly: true,
-//     sameSite: "none",
-//     secure: true,
-//   };
-//   res.cookie("jwt", token, theCookieOptions);
-//   const message = isNewUser ? 'Google registration successful' : 'Google login successful';
-//   res.status(200).json({
-//     status: "success",
-//     message,
-//     data: {
-//       user: {
-//         _id: user._id,
-//         fullName: user.fullName,
-//         email: user.email,
-//         role: user.role,
-//         emailVerified: user.emailVerified,
-//         profilePicture: user.profilePicture,
-//         hasGoogleAccount: true,
-//         googleId: user.googleId,
-//         isNewUser
-//       },
-//     },
-//   });
-// });
 exports.googleOAuthSuccess = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     const user = req.user;
     if (!user) {
