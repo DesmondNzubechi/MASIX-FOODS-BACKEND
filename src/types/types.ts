@@ -11,6 +11,7 @@ export interface userType {
   role: 'user' | 'admin' | 'super-admin';
   profileImage?: string;
   id: mongoose.ObjectId;
+  _id: mongoose.ObjectId | string;
   emailVerified: boolean;
   active: boolean;
   emailVerificationCode?: number | null;
@@ -74,4 +75,5 @@ export interface productType {
 
 export interface AuthenticatedRequest extends Request {
   user: IUser;
+   authToken?: string;
 }

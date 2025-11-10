@@ -22,13 +22,9 @@ const menuModel_1 = __importDefault(require("../models/menuModel"));
 // Create a new review
 exports.createReview = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     const { menuItemId, rating, comment } = req.body;
-    const token = req.cookies.jwt;
-    if (!token) {
-        return next(new appError_1.AppError("You are not authorised to access this route", 401));
-    }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+    const user = req.user;
     if (!user) {
-        return next(new appError_1.AppError("User not found. Please try again", 404));
+        return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
     const theMenu = yield menuModel_1.default.findById(menuItemId);
     if (!theMenu) {

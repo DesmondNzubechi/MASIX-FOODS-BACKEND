@@ -4,21 +4,16 @@ import catchAsync from '../utils/catchAsync';
 import { AppError } from '../errors/appError';
 import { NotificationService } from '../services/notificationService';
 import { verifyTokenAndGetUser } from '../utils/verifyTokenAndGetUser';
+import { IUser } from '../interfaces/user.interface';
+
+
 
 // Get user notifications
 export const getUserNotifications = catchAsync(async (req: AuthenticatedRequest, res: Response, next) => {
-  const token = req.cookies.jwt;
-
-  if (!token) {
-    return next(
-      new AppError("You are not authorised to access this route", 401)
-    );
-  }
-
-  const user = await verifyTokenAndGetUser(token, next);
+   const user = req.user;
 
   if (!user) {
-    return next(new AppError("An error occured. Please try again", 400));
+    return next(new AppError("You are not authorised to access this route", 401));
   }
 
   const page = parseInt(req.query.page as string) || 1;
@@ -28,7 +23,7 @@ export const getUserNotifications = catchAsync(async (req: AuthenticatedRequest,
   const skip = (page - 1) * limit;
 
   const { notifications, total } = await NotificationService.getUserNotifications(
-    user!._id,
+    user!.id,
     limit,
     skip,
     unreadOnly
@@ -54,21 +49,13 @@ export const getUserNotifications = catchAsync(async (req: AuthenticatedRequest,
 
 // Get unread notification count
 export const getUnreadCount = catchAsync(async (req: AuthenticatedRequest, res: Response, next) => {
-  const token = req.cookies.jwt;
-
-  if (!token) {
-    return next(
-      new AppError("You are not authorised to access this route", 401)
-    );
-  }
-
-  const user = await verifyTokenAndGetUser(token, next);
+   const user = req.user;
 
   if (!user) {
-    return next(new AppError("An error occured. Please try again", 400));
+    return next(new AppError("You are not authorised to access this route", 401));
   }
 
-  const count = await NotificationService.getUnreadCount(user!._id);
+  const count = await NotificationService.getUnreadCount(user!.id);
 
   res.status(200).json({
     status: 'success',
@@ -80,21 +67,13 @@ export const getUnreadCount = catchAsync(async (req: AuthenticatedRequest, res: 
 
 // Mark notification as read
 export const markAsRead = catchAsync(async (req: AuthenticatedRequest, res: Response, next) => {
-  const token = req.cookies.jwt;
-
-  if (!token) {
-    return next(
-      new AppError("You are not authorised to access this route", 401)
-    );
-  }
-
-  const user = await verifyTokenAndGetUser(token, next);
+  const user = req.user;
 
   if (!user) {
-    return next(new AppError("An error occured. Please try again", 400));
+    return next(new AppError("You are not authorised to access this route", 401));
   }
 
-  const notification = await NotificationService.markAsRead(req.params.id, user!._id);
+  const notification = await NotificationService.markAsRead(req.params.id, user!.id);
 
   if (!notification) {
     return next(new AppError('Notification not found', 404));
@@ -110,21 +89,13 @@ export const markAsRead = catchAsync(async (req: AuthenticatedRequest, res: Resp
 
 // Mark all notifications as read
 export const markAllAsRead = catchAsync(async (req: AuthenticatedRequest, res: Response, next) => {
-  const token = req.cookies.jwt;
-
-  if (!token) {
-    return next(
-      new AppError("You are not authorised to access this route", 401)
-    );
-  }
-
-  const user = await verifyTokenAndGetUser(token, next);
+   const user = req.user;
 
   if (!user) {
-    return next(new AppError("An error occured. Please try again", 400));
+    return next(new AppError("You are not authorised to access this route", 401));
   }
 
-  const result = await NotificationService.markAllAsRead(user!._id);
+  const result = await NotificationService.markAllAsRead(user!.id);
 
   res.status(200).json({
     status: 'success',
@@ -136,21 +107,13 @@ export const markAllAsRead = catchAsync(async (req: AuthenticatedRequest, res: R
 
 // Delete notification
 export const deleteNotification = catchAsync(async (req: AuthenticatedRequest, res: Response, next) => {
-  const token = req.cookies.jwt;
-
-  if (!token) {
-    return next(
-      new AppError("You are not authorised to access this route", 401)
-    );
-  }
-
-  const user = await verifyTokenAndGetUser(token, next);
+    const user = req.user;
 
   if (!user) {
-    return next(new AppError("An error occured. Please try again", 400));
+    return next(new AppError("You are not authorised to access this route", 401));
   }
 
-  const deleted = await NotificationService.deleteNotification(req.params.id, user!._id);
+  const deleted = await NotificationService.deleteNotification(req.params.id, user!.id);
 
   if (!deleted) {
     return next(new AppError('Notification not found', 404));

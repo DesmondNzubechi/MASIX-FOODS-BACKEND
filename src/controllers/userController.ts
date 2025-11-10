@@ -10,6 +10,7 @@ import crypto from "crypto";
 import { AppResponse } from "../utils/appResponse";
 import { generatEmailVerificationCode } from "../utils/emailVerificationCode";
 import { uploadImagesToCloudinary, deleteImagesFromCloudinary } from "../utils/multiImageUpload";
+import { AuthenticatedRequest } from "../types/types";
 
 config({ path: "./config.env" });
 
@@ -290,28 +291,26 @@ export const addDeliveryAddress = catchAsync(async (req, res, next) => {
 });
 
 // Update a delivery address
-export const updateDeliveryAddress = catchAsync(async (req, res, next) => {
-  const token = req.cookies.jwt;
-  
-  if (!token) {
-    return next(new AppError("You are not authorised to access this route", 401));
-  }
+export const updateDeliveryAddress = catchAsync(async (req: AuthenticatedRequest, res, next) => {
+   const user = req.user;
 
-  const user = await verifyTokenAndGetUser(token, next);
-  
   if (!user) {
-    return next(new AppError("User not found. Please try again", 404));
+    return next(new AppError("You are not authorised to access this route", 401));
   }
 
   const { addressId } = req.params;
   const { street, city, state, country, zipCode, phoneNumber, deliveryInstructions, isDefault } = req.body;
 
   // Find the address index
-  const addressIndex = user.deliveryAddresses?.findIndex(
+  if (!user.deliveryAddresses) {
+    return next(new AppError("No delivery addresses found", 404));
+  }
+  
+  const addressIndex = user.deliveryAddresses.findIndex(
     (addr: any) => addr._id?.toString() === addressId
   );
  
-  if (addressIndex === undefined || addressIndex === -1) {
+  if (addressIndex === -1) {
     return next(new AppError("Delivery address not found", 404));
   }
 
@@ -352,27 +351,25 @@ export const updateDeliveryAddress = catchAsync(async (req, res, next) => {
 });
 
 // Delete a delivery address
-export const deleteDeliveryAddress = catchAsync(async (req, res, next) => {
-  const token = req.cookies.jwt;
-  
-  if (!token) {
-    return next(new AppError("You are not authorised to access this route", 401));
-  }
+export const deleteDeliveryAddress = catchAsync(async (req: AuthenticatedRequest, res, next) => {
+  const user = req.user;
 
-  const user = await verifyTokenAndGetUser(token, next);
-  
   if (!user) {
-    return next(new AppError("User not found. Please try again", 404));
+    return next(new AppError("You are not authorised to access this route", 401));
   }
 
   const { addressId } = req.params;
 
   // Find the address index
-  const addressIndex = user.deliveryAddresses?.findIndex(
+  if (!user.deliveryAddresses) {
+    return next(new AppError("No delivery addresses found", 404));
+  }
+  
+  const addressIndex = user.deliveryAddresses.findIndex(
     (addr: any) => addr._id?.toString() === addressId
   );
 
-  if (addressIndex === undefined || addressIndex === -1) {
+  if (addressIndex === -1) {
     return next(new AppError("Delivery address not found", 404));
   }
 

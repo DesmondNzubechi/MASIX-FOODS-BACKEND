@@ -108,7 +108,7 @@ const router = express_1.default.Router();
  */
 router
     .route("/")
-    .post(authController_1.protectedRoute, (0, authController_1.restrictedRoute)(["admin"]), imageUploadController_1.handleImageUpload, (0, validationMiddleware_1.validateRequestBody)(validationMiddleware_1.menuValidationRules), menuController_1.createMenuItemWithImages);
+    .post(authController_1.protectedRoute, (0, authController_1.restrictedRoute)("admin"), imageUploadController_1.handleImageUpload, (0, validationMiddleware_1.validateRequestBody)(validationMiddleware_1.menuValidationRules), menuController_1.createMenuItemWithImages);
 /**
  * @swagger
  * /api/v1/menu:
@@ -234,7 +234,7 @@ router.route("/published").get(menuController_1.getPublishedMenuItems);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.route("/all").get(authController_1.protectedRoute, (0, authController_1.restrictedRoute)(["admin"]), menuController_1.getAllMenuItems);
+router.route("/all").get(authController_1.protectedRoute, (0, authController_1.restrictedRoute)("admin"), menuController_1.getAllMenuItems);
 /**
  * @swagger
  * /api/v1/menu/{id}:
@@ -327,7 +327,7 @@ router.route("/:id").get(menuController_1.getMenuItem);
  */
 router
     .route("/:id")
-    .patch(authController_1.protectedRoute, (0, authController_1.restrictedRoute)(["admin"]), imageUploadController_1.handleImageUpload, menuController_1.updateMenuItem);
+    .patch(authController_1.protectedRoute, (0, authController_1.restrictedRoute)("admin"), imageUploadController_1.handleImageUpload, menuController_1.updateMenuItem);
 /**
  * @swagger
  * /api/v1/menu/{id}:
@@ -355,7 +355,7 @@ router
  */
 router
     .route("/:id")
-    .delete(authController_1.protectedRoute, (0, authController_1.restrictedRoute)(["admin"]), menuController_1.deleteMenuItem);
+    .delete(authController_1.protectedRoute, (0, authController_1.restrictedRoute)("admin"), menuController_1.deleteMenuItem);
 /**
  * @swagger
  * /api/v1/menu/{id}/reviews:
@@ -439,7 +439,7 @@ router.route("/:id/reviews").post(authController_1.protectedRoute, menuControlle
  */
 router
     .route("/:id/images")
-    .delete(authController_1.protectedRoute, (0, authController_1.restrictedRoute)(["admin"]), menuController_1.deleteMenuItemImages);
+    .delete(authController_1.protectedRoute, (0, authController_1.restrictedRoute)("admin"), menuController_1.deleteMenuItemImages);
 /**
  * @swagger
  * /api/v1/menu/{id}/publish:
@@ -465,7 +465,7 @@ router
  *       404:
  *         description: Menu item not found
  */
-router.route("/:id/publish").patch(authController_1.protectedRoute, (0, authController_1.restrictedRoute)(["admin"]), menuController_1.publishMenuItem);
+router.route("/:id/publish").patch(authController_1.protectedRoute, (0, authController_1.restrictedRoute)("admin"), menuController_1.publishMenuItem);
 /**
  * @swagger
  * /api/v1/menu/{id}/unpublish:
@@ -491,7 +491,7 @@ router.route("/:id/publish").patch(authController_1.protectedRoute, (0, authCont
  *       404:
  *         description: Menu item not found
  */
-router.route("/:id/unpublish").patch(authController_1.protectedRoute, (0, authController_1.restrictedRoute)(["admin"]), menuController_1.unpublishMenuItem);
+router.route("/:id/unpublish").patch(authController_1.protectedRoute, (0, authController_1.restrictedRoute)("admin"), menuController_1.unpublishMenuItem);
 /**
  * @swagger
  * /api/v1/menu/{id}/toggle-publish:

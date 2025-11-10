@@ -19,7 +19,6 @@ const catchAsync_1 = __importDefault(require("../utils/catchAsync"));
 const appError_1 = require("../errors/appError");
 const paystackService_1 = require("../services/paystackService");
 const emailService_1 = require("../services/emailService");
-const verifyTokenAndGetUser_1 = require("../utils/verifyTokenAndGetUser");
 const notificationService_1 = require("../services/notificationService");
 const crypto_1 = __importDefault(require("crypto"));
 const paymentModel_1 = __importDefault(require("../models/paymentModel"));
@@ -32,11 +31,15 @@ exports.createOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
     const totalAmount = itemsTotal + (deliveryFee || 0);
     // Check if user is authenticated
     const token = req.cookies.jwt;
-    let user = null;
+    //let user = null;
     let customerData = null;
-    if (token) {
+    const user = req.user;
+    if (!user) {
+        return next(new appError_1.AppError("You are not authorised to access this route", 401));
+    }
+    if (user) {
         // Authenticated user
-        user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+        // user = await verifyTokenAndGetUser(token, next);
         if (!user) {
             return next(new appError_1.AppError("Invalid authentication token. Please try again", 401));
         }
@@ -150,7 +153,7 @@ exports.createOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
     // Create notification for order creation (only for authenticated users)
     if (user) {
         try {
-            yield notificationService_1.NotificationService.createOrderNotification(user._id, order, 'order_created');
+            yield notificationService_1.NotificationService.createOrderNotification(String(user._id), order, 'order_created');
         }
         catch (error) {
             console.error('Failed to create order notification:', error);
@@ -189,13 +192,9 @@ exports.createOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
 }));
 // Get all orders for the logged-in user
 exports.getMyOrders = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const token = req.cookies.jwt;
-    if (!token) {
-        return next(new appError_1.AppError("You are not authorised to access this route", 401));
-    }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+    const user = req.user;
     if (!user) {
-        return next(new appError_1.AppError("An error occured. Please try again", 400));
+        return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
     const orders = yield orderModel_1.default.find({ user: user._id })
         .populate('items.menuItem')
@@ -211,13 +210,9 @@ exports.getMyOrders = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
 }));
 // Get a single order
 exports.getOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const token = req.cookies.jwt;
-    if (!token) {
-        return next(new appError_1.AppError("You are not authorised to access this route", 401));
-    }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+    const user = req.user;
     if (!user) {
-        return next(new appError_1.AppError("An error occured. Please try again", 400));
+        return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
     const order = yield orderModel_1.default.findOne({
         _id: req.params.id,
@@ -308,13 +303,9 @@ exports.updateOrderStatus = (0, catchAsync_1.default)((req, res) => __awaiter(vo
 }));
 // Cancel an order
 exports.cancelOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const token = req.cookies.jwt;
-    if (!token) {
-        return next(new appError_1.AppError("You are not authorised to access this route", 401));
-    }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+    const user = req.user;
     if (!user) {
-        return next(new appError_1.AppError("An error occured. Please try again", 400));
+        return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
     const order = yield orderModel_1.default.findOne({
         _id: req.params.id,
@@ -337,7 +328,7 @@ exports.cancelOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
     }
     // Create order cancellation notification
     try {
-        yield notificationService_1.NotificationService.createOrderNotification(user._id, order, 'order_cancelled');
+        yield notificationService_1.NotificationService.createOrderNotification(String(user._id), order, 'order_cancelled');
     }
     catch (error) {
         console.error('Failed to create order cancellation notification:', error);

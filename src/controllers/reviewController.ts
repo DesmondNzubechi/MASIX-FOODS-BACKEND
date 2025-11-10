@@ -10,20 +10,11 @@ import Menu from '../models/menuModel';
 // Create a new review
 export const createReview = catchAsync(async (req: AuthenticatedRequest, res: Response, next) => {
   const { menuItemId, rating, comment } = req.body;
-  const token = req.cookies.jwt;
-
-  if (!token) {
-    return next(
-      new AppError("You are not authorised to access this route", 401)
-    );
-  }
-
-  const user = await verifyTokenAndGetUser(token, next);
+  const user = req.user;
 
   if (!user) {
-    return next(new AppError("User not found. Please try again", 404));
+    return next(new AppError("You are not authorised to access this route", 401));
   }
-
   const theMenu = await Menu.findById(menuItemId);
 
   if (!theMenu) {

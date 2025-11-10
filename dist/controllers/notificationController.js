@@ -16,22 +16,17 @@ exports.deleteNotification = exports.markAllAsRead = exports.markAsRead = export
 const catchAsync_1 = __importDefault(require("../utils/catchAsync"));
 const appError_1 = require("../errors/appError");
 const notificationService_1 = require("../services/notificationService");
-const verifyTokenAndGetUser_1 = require("../utils/verifyTokenAndGetUser");
 // Get user notifications
 exports.getUserNotifications = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const token = req.cookies.jwt;
-    if (!token) {
-        return next(new appError_1.AppError("You are not authorised to access this route", 401));
-    }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+    const user = req.user;
     if (!user) {
-        return next(new appError_1.AppError("An error occured. Please try again", 400));
+        return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 20;
     const unreadOnly = req.query.unreadOnly === 'true';
     const skip = (page - 1) * limit;
-    const { notifications, total } = yield notificationService_1.NotificationService.getUserNotifications(user._id, limit, skip, unreadOnly);
+    const { notifications, total } = yield notificationService_1.NotificationService.getUserNotifications(user.id, limit, skip, unreadOnly);
     const totalPages = Math.ceil(total / limit);
     res.status(200).json({
         status: 'success',
@@ -50,15 +45,11 @@ exports.getUserNotifications = (0, catchAsync_1.default)((req, res, next) => __a
 }));
 // Get unread notification count
 exports.getUnreadCount = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const token = req.cookies.jwt;
-    if (!token) {
+    const user = req.user;
+    if (!user) {
         return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
-    if (!user) {
-        return next(new appError_1.AppError("An error occured. Please try again", 400));
-    }
-    const count = yield notificationService_1.NotificationService.getUnreadCount(user._id);
+    const count = yield notificationService_1.NotificationService.getUnreadCount(user.id);
     res.status(200).json({
         status: 'success',
         data: {
@@ -68,15 +59,11 @@ exports.getUnreadCount = (0, catchAsync_1.default)((req, res, next) => __awaiter
 }));
 // Mark notification as read
 exports.markAsRead = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const token = req.cookies.jwt;
-    if (!token) {
+    const user = req.user;
+    if (!user) {
         return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
-    if (!user) {
-        return next(new appError_1.AppError("An error occured. Please try again", 400));
-    }
-    const notification = yield notificationService_1.NotificationService.markAsRead(req.params.id, user._id);
+    const notification = yield notificationService_1.NotificationService.markAsRead(req.params.id, user.id);
     if (!notification) {
         return next(new appError_1.AppError('Notification not found', 404));
     }
@@ -89,15 +76,11 @@ exports.markAsRead = (0, catchAsync_1.default)((req, res, next) => __awaiter(voi
 }));
 // Mark all notifications as read
 exports.markAllAsRead = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const token = req.cookies.jwt;
-    if (!token) {
+    const user = req.user;
+    if (!user) {
         return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
-    if (!user) {
-        return next(new appError_1.AppError("An error occured. Please try again", 400));
-    }
-    const result = yield notificationService_1.NotificationService.markAllAsRead(user._id);
+    const result = yield notificationService_1.NotificationService.markAllAsRead(user.id);
     res.status(200).json({
         status: 'success',
         data: {
@@ -107,15 +90,11 @@ exports.markAllAsRead = (0, catchAsync_1.default)((req, res, next) => __awaiter(
 }));
 // Delete notification
 exports.deleteNotification = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const token = req.cookies.jwt;
-    if (!token) {
+    const user = req.user;
+    if (!user) {
         return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
-    if (!user) {
-        return next(new appError_1.AppError("An error occured. Please try again", 400));
-    }
-    const deleted = yield notificationService_1.NotificationService.deleteNotification(req.params.id, user._id);
+    const deleted = yield notificationService_1.NotificationService.deleteNotification(req.params.id, user.id);
     if (!deleted) {
         return next(new appError_1.AppError('Notification not found', 404));
     }

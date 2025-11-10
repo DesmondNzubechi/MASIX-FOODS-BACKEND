@@ -128,7 +128,7 @@ router
   .route("/")
   .post(
     protectedRoute, 
-    restrictedRoute(["admin"]), 
+    restrictedRoute("admin"), 
     handleImageUpload,
     validateRequestBody(menuValidationRules),
             createMenuItemWithImages
@@ -264,7 +264,7 @@ router.route("/published").get(getPublishedMenuItems);
  *       403:
  *         description: Forbidden - Admin access required
  */
-router.route("/all").get(protectedRoute, restrictedRoute(["admin"]), getAllMenuItems);
+router.route("/all").get(protectedRoute, restrictedRoute("admin"), getAllMenuItems);
 
 /**
  * @swagger
@@ -361,7 +361,7 @@ router
   .route("/:id")
   .patch(
     protectedRoute, 
-    restrictedRoute(["admin"]), 
+    restrictedRoute("admin"), 
     handleImageUpload,
     updateMenuItem
   );
@@ -393,7 +393,7 @@ router
  */
 router
   .route("/:id")
-  .delete(protectedRoute, restrictedRoute(["admin"]), deleteMenuItem);
+  .delete(protectedRoute, restrictedRoute("admin"), deleteMenuItem);
 
 /**
  * @swagger
@@ -481,7 +481,7 @@ router
   .route("/:id/images")
   .delete(
     protectedRoute, 
-    restrictedRoute(["admin"]), 
+    restrictedRoute("admin"), 
             deleteMenuItemImages
   );
 
@@ -510,7 +510,7 @@ router
  *       404:
  *         description: Menu item not found
  */
-router.route("/:id/publish").patch(protectedRoute, restrictedRoute(["admin"]), publishMenuItem);
+router.route("/:id/publish").patch(protectedRoute, restrictedRoute("admin"), publishMenuItem);
 
 /**
  * @swagger
@@ -537,8 +537,8 @@ router.route("/:id/publish").patch(protectedRoute, restrictedRoute(["admin"]), p
  *       404:
  *         description: Menu item not found
  */
-router.route("/:id/unpublish").patch(protectedRoute, restrictedRoute(["admin"]), unpublishMenuItem);
-
+router.route("/:id/unpublish").patch(protectedRoute, restrictedRoute("admin"), unpublishMenuItem);
+  
 /**
  * @swagger
  * /api/v1/menu/{id}/toggle-publish:

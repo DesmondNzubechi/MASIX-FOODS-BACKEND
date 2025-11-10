@@ -221,20 +221,18 @@ exports.addDeliveryAddress = (0, catchAsync_1.default)((req, res, next) => __awa
 }));
 // Update a delivery address
 exports.updateDeliveryAddress = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a;
-    const token = req.cookies.jwt;
-    if (!token) {
-        return next(new appError_1.AppError("You are not authorised to access this route", 401));
-    }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+    const user = req.user;
     if (!user) {
-        return next(new appError_1.AppError("User not found. Please try again", 404));
+        return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
     const { addressId } = req.params;
     const { street, city, state, country, zipCode, phoneNumber, deliveryInstructions, isDefault } = req.body;
     // Find the address index
-    const addressIndex = (_a = user.deliveryAddresses) === null || _a === void 0 ? void 0 : _a.findIndex((addr) => { var _a; return ((_a = addr._id) === null || _a === void 0 ? void 0 : _a.toString()) === addressId; });
-    if (addressIndex === undefined || addressIndex === -1) {
+    if (!user.deliveryAddresses) {
+        return next(new appError_1.AppError("No delivery addresses found", 404));
+    }
+    const addressIndex = user.deliveryAddresses.findIndex((addr) => { var _a; return ((_a = addr._id) === null || _a === void 0 ? void 0 : _a.toString()) === addressId; });
+    if (addressIndex === -1) {
         return next(new appError_1.AppError("Delivery address not found", 404));
     }
     // Update address fields
@@ -273,19 +271,17 @@ exports.updateDeliveryAddress = (0, catchAsync_1.default)((req, res, next) => __
 }));
 // Delete a delivery address
 exports.deleteDeliveryAddress = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    var _b;
-    const token = req.cookies.jwt;
-    if (!token) {
-        return next(new appError_1.AppError("You are not authorised to access this route", 401));
-    }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+    const user = req.user;
     if (!user) {
-        return next(new appError_1.AppError("User not found. Please try again", 404));
+        return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
     const { addressId } = req.params;
     // Find the address index
-    const addressIndex = (_b = user.deliveryAddresses) === null || _b === void 0 ? void 0 : _b.findIndex((addr) => { var _a; return ((_a = addr._id) === null || _a === void 0 ? void 0 : _a.toString()) === addressId; });
-    if (addressIndex === undefined || addressIndex === -1) {
+    if (!user.deliveryAddresses) {
+        return next(new appError_1.AppError("No delivery addresses found", 404));
+    }
+    const addressIndex = user.deliveryAddresses.findIndex((addr) => { var _a; return ((_a = addr._id) === null || _a === void 0 ? void 0 : _a.toString()) === addressId; });
+    if (addressIndex === -1) {
         return next(new appError_1.AppError("Delivery address not found", 404));
     }
     // Check if it's the default address

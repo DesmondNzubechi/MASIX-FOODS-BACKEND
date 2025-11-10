@@ -136,7 +136,7 @@ router.route("/login").post(validateRequestBody(loginValidationRules), loginUser
  *       403:
  *         description: Access forbidden
  */
-router.route("/fetchMe").get(fetchMe);
+router.route("/fetchMe").get(protectedRoute, fetchMe);
 /**
  * @swagger
  * /api/v1/auth/updateMe:
@@ -255,7 +255,7 @@ router.route("/forgotPassword").post(validateRequestBody(forgotPasswordValidatio
 
 router
   .route("/makeUserAdmin/:id")
-  .patch(protectedRoute, restrictedRoute(["super-admin"]), makeUserAdmin);
+  .patch(protectedRoute, restrictedRoute("admin"), makeUserAdmin);
 
 
 /**

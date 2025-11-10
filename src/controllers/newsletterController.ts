@@ -30,7 +30,7 @@ export const subscribeToNewsletter = catchAsync(async (req: Request, res: Respon
  */
 export const unsubscribeFromNewsletter = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
   const { email } = req.body;
-
+ 
   if (!email) {
     return next(new AppError('Email is required', 400));
   }

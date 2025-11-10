@@ -18,45 +18,57 @@ const catchAsync_1 = __importDefault(require("../utils/catchAsync"));
 const appError_1 = require("../errors/appError");
 const dotenv_1 = require("dotenv");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
-const verifyTokenAndGetUser_1 = require("../utils/verifyTokenAndGetUser");
 const sendEmail_1 = require("../utils/sendEmail");
 const crypto_1 = __importDefault(require("crypto"));
 const appResponse_1 = require("../utils/appResponse");
 const emailVerificationCode_1 = require("../utils/emailVerificationCode");
+const authMiddleware_1 = require("../middleware/authMiddleware");
 (0, dotenv_1.config)({ path: "./config.env" });
-const { JWT_EXPIRES_IN, JWT_SECRET, JWT_COOKIE_EXPIRES, ORIGIN_URL } = process.env;
+const { JWT_EXPIRES_IN, JWT_SECRET, JWT_COOKIE_EXPIRES, ORIGIN_URL, NODE_ENV, COOKIE_DOMAIN, } = process.env;
 if (!JWT_EXPIRES_IN || !JWT_SECRET || !JWT_COOKIE_EXPIRES || !ORIGIN_URL) {
     throw new appError_1.AppError("Kindly make sure that these env variable are defined", 400);
 }
+const isProduction = NODE_ENV === "production";
+const cookieExpiryDays = parseInt(JWT_COOKIE_EXPIRES, 10);
+if (Number.isNaN(cookieExpiryDays)) {
+    throw new appError_1.AppError("JWT_COOKIE_EXPIRES must be a valid number", 500);
+}
+const buildCookieOptions = () => {
+    const cookieOptions = {
+        expires: new Date(Date.now() + cookieExpiryDays * 24 * 60 * 60 * 1000),
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+    };
+    if (COOKIE_DOMAIN) {
+        cookieOptions.domain = COOKIE_DOMAIN;
+    }
+    return cookieOptions;
+};
 const signInToken = (id) => __awaiter(void 0, void 0, void 0, function* () {
-    return jsonwebtoken_1.default.sign({ id }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+    return jsonwebtoken_1.default.sign({ id }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN || "10d" });
 });
 const createAndSendTokenToUser = (user, statusCode, message, res) => __awaiter(void 0, void 0, void 0, function* () {
     const token = yield signInToken(user._id);
-    const theCookieOptions = {
-        expires: new Date(Date.now() + parseInt(JWT_COOKIE_EXPIRES, 10) * 24 * 60 * 60 * 1000),
-        httpOnly: true,
-        sameSite: "none",
-        secure: true,
-    };
-    res.cookie("jwt", token, theCookieOptions);
+    res.cookie("jwt", token, buildCookieOptions());
     res.status(statusCode).json({
         status: "success",
         message,
         data: {
             user,
+            token,
         },
     });
 });
 exports.createAndSendTokenToUser = createAndSendTokenToUser;
 //REGISTER USER
 exports.registerUser = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const { fullName, email, password, confirmPassword, phoneNumber } = req.body;
+    const { fullName, email, password, confirmPassword } = req.body;
     const userExist = yield userModel_1.default.findOne({ email: email });
     if (userExist) {
         return next(new appError_1.AppError("User already exist with this email. If you are the one kindly login.", 700));
     }
-    if (!fullName || !email || !password || !confirmPassword || !phoneNumber) {
+    if (!fullName || !email || !password || !confirmPassword) {
         return next(new appError_1.AppError("Kindly fill in the required field", 400));
     }
     const user = yield userModel_1.default.create({
@@ -64,25 +76,10 @@ exports.registerUser = (0, catchAsync_1.default)((req, res, next) => __awaiter(v
         email,
         password,
         confirmPassword,
-        phoneNumber
-    });
-    const verificationCode = yield (0, emailVerificationCode_1.generatEmailVerificationCode)();
-    const verificationMessage = "Thank you for signing up for MASIX FOODS LTD.! Please verify your email using the verification code below. Note: This code will expire in 30 minutes.";
-    user.emailVerificationCode = verificationCode;
-    user.emailVerificationCodeExpires = Date.now() + 30 * 60 * 1000;
-    yield user.save({
-        validateBeforeSave: false,
-    });
-    (0, sendEmail_1.sendEmail)({
-        name: user.fullName,
-        email: user.email,
-        subject: "VERIFY YOUR EMAIL",
-        message: verificationMessage,
-        vCode: verificationCode,
     });
     res.status(201).json({
         status: "success",
-        message: "user registration successful. Kindly verify your account using the code that was sent to the email you provided.",
+        message: "user registration successful.",
     });
 }));
 //LOGIN USER
@@ -94,33 +91,9 @@ exports.loginUser = (0, catchAsync_1.default)((req, res, next) => __awaiter(void
     }
     // Check if user has Google account linked
     const hasGoogleAccount = user.googleId ? true : false;
-    if (!user.emailVerified) {
-        const verificationCode = yield (0, emailVerificationCode_1.generatEmailVerificationCode)();
-        const verificationMessage = "You haven't verified your email since signing up at MASIX FOODS LTD. Please verify your email using the code below to start ordering. Note, the code expires in 30 minutes.";
-        user.emailVerificationCode = verificationCode;
-        user.emailVerificationCodeExpires = Date.now() + 30 * 60 * 1000;
-        yield user.save({ validateBeforeSave: false });
-        (0, sendEmail_1.sendEmail)({
-            name: user.fullName,
-            email: user.email,
-            subject: "VERIFY YOUR EMAIL",
-            message: verificationMessage,
-            vCode: verificationCode,
-        });
-        return res.status(401).json({
-            status: "fail",
-            message: "Email not verified. A new verification code has been sent to your email. Kindly verify your email to continue",
-        });
-    }
     // Only issue JWT if email is verified
     const token = yield signInToken(user._id);
-    const theCookieOptions = {
-        expires: new Date(Date.now() + parseInt(JWT_COOKIE_EXPIRES, 10) * 24 * 60 * 60 * 1000),
-        httpOnly: true,
-        sameSite: "none",
-        secure: true,
-    };
-    res.cookie("jwt", token, theCookieOptions);
+    res.cookie("jwt", token, buildCookieOptions());
     res.status(200).json({
         status: "success",
         message: "Login successful",
@@ -129,25 +102,21 @@ exports.loginUser = (0, catchAsync_1.default)((req, res, next) => __awaiter(void
                 _id: user._id,
                 fullName: user.fullName,
                 email: user.email,
-                phoneNumber: user.phoneNumber,
                 role: user.role,
                 emailVerified: user.emailVerified,
                 profilePicture: user.profilePicture,
                 hasGoogleAccount,
                 googleId: user.googleId
             },
+            token,
         },
     });
 }));
 //FETCH AUTHENTICATED USER INFORMATION
 exports.fetchMe = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const token = req.cookies.jwt;
-    if (!token) {
-        return next(new appError_1.AppError("You are not authorised to access this route", 401));
-    }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+    const user = req.user;
     if (!user) {
-        return next(new appError_1.AppError("An error occured. Please try again", 400));
+        return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
     res.status(200).json({
         status: "success",
@@ -157,85 +126,28 @@ exports.fetchMe = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0
         },
     });
 }));
-//PROTECTED ROUTE
-exports.protectedRoute = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    let token = req.cookies.jwt;
-    // Fallback to Authorization header if cookie is not present
-    if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-        token = req.headers.authorization.split(' ')[1];
-    }
-    if (!token) {
-        return next(new appError_1.AppError("You are not authorized to access this route", 401));
-    }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
-    if (!user) {
-        return next(new appError_1.AppError("User with this token does not exist or  token already expired", 400));
-    }
-    // Set user in request object
-    req.user = user;
-    next();
-}));
-const restrictedRoute = (role) => {
-    return (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-        let token = req.cookies.jwt;
-        // Fallback to Authorization header if cookie is not present
-        if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-            token = req.headers.authorization.split(' ')[1];
-        }
-        const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
-        if (!user || !role.includes(user.role)) {
-            return next(new appError_1.AppError("You are restricted from accessing this route", 401));
-        }
-        next();
-    }));
+// Shared authentication middleware re-exports
+exports.protectedRoute = authMiddleware_1.protect;
+// Wrapper to accept array of roles
+const restrictedRoute = (roles) => {
+    const rolesArray = Array.isArray(roles) ? roles : [roles];
+    return (0, authMiddleware_1.restrictTo)(...rolesArray);
 };
 exports.restrictedRoute = restrictedRoute;
 exports.updateMe = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    let token = req.cookies.jwt;
-    // Fallback to Authorization header if cookie is not present
-    if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-        token = req.headers.authorization.split(' ')[1];
-    }
-    if (!token) {
+    const user = req.user;
+    if (!user) {
         return next(new appError_1.AppError("You are not authorized to perform this action.", 401));
     }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
-    if (!user) {
-        return next(new appError_1.AppError("Could not find user with this token. please login again.", 404));
+    const { newEmail, newFullName } = req.body;
+    if (!newEmail || !newFullName) {
+        return next(new appError_1.AppError("Kindly provide the required field", 400));
     }
-    const { email, fullName, phoneNumber } = req.body;
-    // Check if at least one field is provided
-    if (!email && !fullName && !phoneNumber) {
-        return next(new appError_1.AppError("Please provide at least one field to update (email, fullName, or phoneNumber)", 400));
-    }
-    // Explicitly exclude password-related fields from updates
-    if (req.body.password || req.body.confirmPassword) {
-        return next(new appError_1.AppError("This is not the route for updating password. Use /auth/changePassword instead.", 400));
-    }
-    // Prepare update object with only provided fields
-    const updateData = {};
-    if (email) {
-        // Check if email is different from current email
-        if (email !== user.email) {
-            // Check if new email already exists
-            const emailExists = yield userModel_1.default.findOne({ email });
-            if (emailExists) {
-                return next(new appError_1.AppError("This email is already in use by another account", 400));
-            }
-        }
-        updateData.email = email;
-    }
-    if (fullName) {
-        updateData.fullName = fullName;
-    }
-    if (phoneNumber !== undefined) {
-        updateData.phoneNumber = phoneNumber;
-    }
-    const updateUser = yield userModel_1.default.findByIdAndUpdate(user.id, updateData, {
+    const updateUser = yield userModel_1.default.findByIdAndUpdate(user.id, { newEmail, newFullName }, {
         runValidators: true,
         new: true,
     });
-    if (!updateUser) {
+    if (!exports.updateMe) {
         return next(new appError_1.AppError("Could not update user info. Please try again", 400));
     }
     return (0, appResponse_1.AppResponse)(res, 200, "success", "User information successfully updated.", updateUser);
@@ -248,15 +160,7 @@ exports.changeUserPassword = (0, catchAsync_1.default)((req, res, next) => __awa
     if (newPassword !== confirmNewPassword) {
         return next(new appError_1.AppError("new password and confirm password must be the same.", 400));
     }
-    let token = req.cookies.jwt;
-    // Fallback to Authorization header if cookie is not present
-    if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-        token = req.headers.authorization.split(' ')[1];
-    }
-    if (!token) {
-        return next(new appError_1.AppError("You are not authorized to perform this action.", 401));
-    }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+    const user = req.user;
     if (!user) {
         return next(new appError_1.AppError("Could not fetch user with the token. Kindly login again.", 404));
     }
@@ -395,13 +299,8 @@ exports.verifyUserEmail = (0, catchAsync_1.default)((req, res, next) => __awaite
     return (0, appResponse_1.AppResponse)(res, 200, "success", "You have successfully verified your email. Kindly Login again", null);
 }));
 exports.logoutUser = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const CookieOptions = {
-        secure: true,
-        httpOnly: true,
-        sameSite: "none",
-        expires: new Date(Date.now() + 1 * 1000),
-    };
-    res.cookie("jwt", "logout", CookieOptions);
+    const cookieOptions = Object.assign(Object.assign({}, buildCookieOptions()), { expires: new Date(Date.now() + 1000) });
+    res.cookie("jwt", "logout", cookieOptions);
     res.status(200).json({
         status: "success",
         message: "Logout successful",
@@ -415,13 +314,7 @@ exports.googleOAuthSuccess = (0, catchAsync_1.default)((req, res, next) => __awa
     // Check if this is a new user or existing user
     const isNewUser = !user.createdAt || (Date.now() - new Date(user.createdAt).getTime()) < 60000; // Within 1 minute
     const token = yield signInToken(user._id);
-    const theCookieOptions = {
-        expires: new Date(Date.now() + parseInt(JWT_COOKIE_EXPIRES, 10) * 24 * 60 * 60 * 1000),
-        httpOnly: true,
-        sameSite: "none",
-        secure: true,
-    };
-    res.cookie("jwt", token, theCookieOptions);
+    res.cookie("jwt", token, buildCookieOptions());
     // Redirect to frontend with token in URL
     const frontendRedirectUrl = ORIGIN_URL;
     return res.redirect(frontendRedirectUrl);
@@ -457,15 +350,7 @@ exports.linkGoogleAccount = (0, catchAsync_1.default)((req, res, next) => __awai
 }));
 //UNLINK GOOGLE ACCOUNT
 exports.unlinkGoogleAccount = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    let token = req.cookies.jwt;
-    // Fallback to Authorization header if cookie is not present
-    if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-        token = req.headers.authorization.split(' ')[1];
-    }
-    if (!token) {
-        return next(new appError_1.AppError("You are not authorized to perform this action.", 401));
-    }
-    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+    const { user } = req;
     if (!user) {
         return next(new appError_1.AppError("Could not find user with this token. Please login again.", 404));
     }

@@ -38,12 +38,17 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
    
   // Check if user is authenticated
   const token = req.cookies.jwt;
-  let user = null;
+  //let user = null;
   let customerData = null;
+   const user = req.user;
 
-  if (token) {
+  if (!user) {
+    return next(new AppError("You are not authorised to access this route", 401));
+  }
+
+  if (user) {
     // Authenticated user
-    user = await verifyTokenAndGetUser(token, next);
+    // user = await verifyTokenAndGetUser(token, next);
     if (!user) {
       return next(new AppError("Invalid authentication token. Please try again", 401));
     }
@@ -176,13 +181,13 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
   if (user) {
   try {
     await NotificationService.createOrderNotification(
-        user._id,
+        String(user._id),
       order,
       'order_created'
     );
   } catch (error) {
     console.error('Failed to create order notification:', error);
-    }
+  }
   }
 
   // Notify admin about new order
@@ -218,19 +223,13 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
 
 // Get all orders for the logged-in user
 export const getMyOrders = catchAsync(async (req: AuthenticatedRequest, res: Response, next) => {
-  const token = req.cookies.jwt;
-
-  if (!token) {
-    return next(
-      new AppError("You are not authorised to access this route", 401)
-    );
-  }
-
-  const user = await verifyTokenAndGetUser(token, next);
+  const user = req.user;
 
   if (!user) {
-    return next(new AppError("An error occured. Please try again", 400));
+    return next(new AppError("You are not authorised to access this route", 401));
   }
+
+  
   const orders = await Order.find({ user: user!._id })
     .populate('items.menuItem')
     .populate("user")
@@ -248,19 +247,13 @@ export const getMyOrders = catchAsync(async (req: AuthenticatedRequest, res: Res
 // Get a single order
 export const getOrder = catchAsync(async (req: AuthenticatedRequest, res: Response, next) => {
 
-  const token = req.cookies.jwt;
-
-  if (!token) {
-    return next(
-      new AppError("You are not authorised to access this route", 401)
-    );
-  }
-
-  const user = await verifyTokenAndGetUser(token, next);
+  const user = req.user;
 
   if (!user) {
-    return next(new AppError("An error occured. Please try again", 400));
+    return next(new AppError("You are not authorised to access this route", 401));
   }
+
+ 
   const order = await Order.findOne({
     _id: req.params.id,
     user: user!._id,
@@ -366,19 +359,13 @@ export const updateOrderStatus = catchAsync(async (req: AuthenticatedRequest, re
 // Cancel an order
 export const cancelOrder = catchAsync(async (req: AuthenticatedRequest, res: Response, next) => {
 
-  const token = req.cookies.jwt;
-
-  if (!token) {
-    return next(
-      new AppError("You are not authorised to access this route", 401)
-    );
-  }
-
-  const user = await verifyTokenAndGetUser(token, next);
+   const user = req.user;
 
   if (!user) {
-    return next(new AppError("An error occured. Please try again", 400));
+    return next(new AppError("You are not authorised to access this route", 401));
   }
+
+  
   const order = await Order.findOne({
     _id: req.params.id,
     user: user!._id,
@@ -405,7 +392,7 @@ export const cancelOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
   // Create order cancellation notification
   try {
     await NotificationService.createOrderNotification(
-      user!._id,
+      String(user._id),
       order,
       'order_cancelled'
     );

@@ -1,21 +1,56 @@
 "use strict";
+// import { Request, Response, NextFunction } from 'express';
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.authorize = exports.authenticate = exports.restrictTo = exports.protect = void 0;
-// Dummy protect middleware (replace with real logic)
-const protect = (req, res, next) => {
-    // TODO: Implement JWT or session authentication
+const verifyTokenAndGetUser_1 = require("../utils/verifyTokenAndGetUser");
+const appError_1 = require("../errors/appError");
+const catchAsync_1 = __importDefault(require("../utils/catchAsync"));
+const extractToken = (req) => {
+    var _a;
+    if ((_a = req.cookies) === null || _a === void 0 ? void 0 : _a.jwt) {
+        return req.cookies.jwt;
+    }
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+        return authHeader.slice(7);
+    }
+    return null;
+};
+exports.protect = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const token = extractToken(req);
+    if (!token) {
+        return next(new appError_1.AppError("You are not authorized to access this route", 401));
+    }
+    const user = yield (0, verifyTokenAndGetUser_1.verifyTokenAndGetUser)(token, next);
+    if (!user) {
+        return;
+    }
+    // Store resolved authentication on the request so controllers can rely on it.
+    // This dual cookie/header check keeps iOS/Safari users authenticated when
+    // cross-site cookies are stripped in third-party contexts.
+    req.user = user;
+    req.authToken = token;
+    next();
+}));
+const restrictTo = (...roles) => (req, res, next) => {
+    const user = req.user;
+    if (!user || !roles.includes(user.role)) {
+        return next(new appError_1.AppError("You are restricted from accessing this route", 403));
+    }
     next();
 };
-exports.protect = protect;
-// Dummy restrictTo middleware (replace with real logic)
-const restrictTo = (...roles) => {
-    return (req, res, next) => {
-        // TODO: Implement role-based access control
-        next();
-    };
-};
 exports.restrictTo = restrictTo;
-// Alias for protect function
 exports.authenticate = exports.protect;
-// Alias for restrictTo function
 exports.authorize = exports.restrictTo;
