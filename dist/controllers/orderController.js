@@ -113,7 +113,10 @@ exports.createOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
     };
     // Add user ID if authenticated
     if (user) {
-        orderData.user = user._id;
+        // Ensure user._id is stored as ObjectId
+        orderData.user = typeof user._id === 'string'
+            ? new mongoose_1.default.Types.ObjectId(user._id)
+            : user._id;
     }
     // Add customer info for unauthenticated users or when provided
     if (!user || customerInfo) {
@@ -196,7 +199,11 @@ exports.getMyOrders = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
     if (!user) {
         return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
-    const orders = yield orderModel_1.default.find({ user: user._id })
+    // Convert user._id to ObjectId to ensure proper matching
+    const userId = typeof user._id === 'string'
+        ? new mongoose_1.default.Types.ObjectId(user._id)
+        : user._id;
+    const orders = yield orderModel_1.default.find({ user: userId })
         .populate('items.menuItem')
         .populate("user")
         .sort('-createdAt');
@@ -214,10 +221,16 @@ exports.getOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 
     if (!user) {
         return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
+    // Convert user._id to ObjectId to ensure proper matching
+    const userId = typeof user._id === 'string'
+        ? new mongoose_1.default.Types.ObjectId(user._id)
+        : user._id;
     const order = yield orderModel_1.default.findOne({
         _id: req.params.id,
-        user: user._id,
-    }).populate('items.product');
+        user: userId,
+    })
+        .populate('items.menuItem')
+        .populate('user');
     if (!order) {
         throw new appError_1.AppError('No order found with that ID', 404);
     }
@@ -307,9 +320,13 @@ exports.cancelOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
     if (!user) {
         return next(new appError_1.AppError("You are not authorised to access this route", 401));
     }
+    // Convert user._id to ObjectId to ensure proper matching
+    const userId = typeof user._id === 'string'
+        ? new mongoose_1.default.Types.ObjectId(user._id)
+        : user._id;
     const order = yield orderModel_1.default.findOne({
         _id: req.params.id,
-        user: user._id,
+        user: userId,
     });
     if (!order) {
         throw new appError_1.AppError('No order found with that ID', 404);

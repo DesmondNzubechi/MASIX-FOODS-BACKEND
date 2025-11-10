@@ -134,7 +134,10 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
 
   // Add user ID if authenticated
   if (user) {
-    orderData.user = user._id;
+    // Ensure user._id is stored as ObjectId
+    orderData.user = typeof user._id === 'string' 
+      ? new mongoose.Types.ObjectId(user._id) 
+      : user._id;
   }
 
   // Add customer info for unauthenticated users or when provided
@@ -229,8 +232,12 @@ export const getMyOrders = catchAsync(async (req: AuthenticatedRequest, res: Res
     return next(new AppError("You are not authorised to access this route", 401));
   }
 
+  // Convert user._id to ObjectId to ensure proper matching
+  const userId = typeof user._id === 'string' 
+    ? new mongoose.Types.ObjectId(user._id) 
+    : user._id;
   
-  const orders = await Order.find({ user: user!._id })
+  const orders = await Order.find({ user: userId })
     .populate('items.menuItem')
     .populate("user")
     .sort('-createdAt');
@@ -253,11 +260,17 @@ export const getOrder = catchAsync(async (req: AuthenticatedRequest, res: Respon
     return next(new AppError("You are not authorised to access this route", 401));
   }
 
+  // Convert user._id to ObjectId to ensure proper matching
+  const userId = typeof user._id === 'string' 
+    ? new mongoose.Types.ObjectId(user._id) 
+    : user._id;
  
   const order = await Order.findOne({
     _id: req.params.id,
-    user: user!._id,
-  }).populate('items.product');
+    user: userId,
+  })
+    .populate('items.menuItem')
+    .populate('user');
 
   if (!order) {
     throw new AppError('No order found with that ID', 404);
@@ -365,10 +378,14 @@ export const cancelOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
     return next(new AppError("You are not authorised to access this route", 401));
   }
 
+  // Convert user._id to ObjectId to ensure proper matching
+  const userId = typeof user._id === 'string' 
+    ? new mongoose.Types.ObjectId(user._id) 
+    : user._id;
   
   const order = await Order.findOne({
     _id: req.params.id,
-    user: user!._id,
+    user: userId,
   });
 
   if (!order) {
