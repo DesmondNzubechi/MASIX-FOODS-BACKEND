@@ -42,9 +42,9 @@ export const createOrder = catchAsync(async (req: AuthenticatedRequest, res: Res
   let customerData = null;
    const user = req.user;
 
-  if (!user) {
-    return next(new AppError("You are not authorised to access this route", 401));
-  }
+  // if (!user) {
+  //   return next(new AppError("You are not authorised to access this route", 401));
+  // }
 
   if (user) {
     // Authenticated user

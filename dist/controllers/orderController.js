@@ -34,9 +34,9 @@ exports.createOrder = (0, catchAsync_1.default)((req, res, next) => __awaiter(vo
     //let user = null;
     let customerData = null;
     const user = req.user;
-    if (!user) {
-        return next(new appError_1.AppError("You are not authorised to access this route", 401));
-    }
+    // if (!user) {
+    //   return next(new AppError("You are not authorised to access this route", 401));
+    // }
     if (user) {
         // Authenticated user
         // user = await verifyTokenAndGetUser(token, next);
